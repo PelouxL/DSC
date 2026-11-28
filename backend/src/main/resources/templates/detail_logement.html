@@ -136,14 +136,22 @@
                 </section>
             </div>
 
-            <!-- Colonne droite : prix  -->
+            <!-- Colonne droite : prix -->
             <aside>
                 <div class="sticky top-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-                    <p class="text-slate-600">
-                        <span class="text-3xl font-bold text-slate-900" th:text="|${logement.montantParNuit ?: 0} €|">0
-                            €</span>
-                        / nuit
-                    </p>
+                    <div class="flex items-center justify-between gap-4">
+                        <p class="text-slate-600 whitespace-nowrap">
+                            <span class="text-3xl font-bold text-slate-900"
+                                th:text="|${logement.montantParNuit ?: 0} €|">
+                                0 €
+                            </span>
+                            / nuit
+                        </p>
+                        <a th:href="@{/reserver/logement.id}"
+                        class="rounded-full bg-emerald-600 px-8 py-3 font-semibold text-white shadow transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-200 whitespace-nowrap">
+                            Réserver
+                        </a>
+                    </div>
                 </div>
             </aside>
         </div>
