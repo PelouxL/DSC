@@ -10,12 +10,12 @@
 
 <body class="min-h-screen bg-[#E3F0E1] font-sans text-slate-800">
 
-    <header class="sticky top-0 z-10 border-b border-emerald-100 bg-white/80 backdrop-blur">
-        <nav class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3">
-            <a th:href="@{/}" class="flex items-center gap-2 text-xl font-bold text-emerald-700">
-                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white">❄</span>
-                AlloFraicheur
-            </a>
+    <nav aria-label="Navigation principale"
+        class="sticky top-0 z-10 border-b border-emerald-100 bg-white/80 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3">
+            <a th:href="@{/}" class="flex items-center gap-2 text-xl font-bold text-emerald-700"> <span
+                    class="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white">❄</span>
+                AlloFraicheur</a>
             <ul class="flex flex-wrap items-center gap-1 text-sm font-medium text-slate-700">
                 <li><a th:href="@{/}"
                         class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Accueil</a>
@@ -29,20 +29,56 @@
                 <li><a th:href="@{/creeLogement}"
                         class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Ajouter un
                         logement</a></li>
-                <li><a th:href="@{/formConnexion}"
+                                <li sec:authorize="!isAuthenticated()"><a th:href="@{/formConnexion}"
                         class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se
                         connecter</a></li>
-                <li><a th:href="@{/inscription}"
-                        class="rounded-full bg-emerald-600 px-4 py-2 text-white transition hover:bg-emerald-700">Inscription</a>
+                <li sec:authorize="isAuthenticated()">
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit"
+                            class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se déconnecter</button>
+                    </form>
+                </li>
+                <li sec:authorize="!isAuthenticated()">
+                    <a th:href="@{/formInscription}"
+                            class="rounded-full bg-emerald-600 px-4 py-2 text-white transition hover:bg-emerald-700">Inscription</a>
                 </li>
             </ul>
-        </nav>
-    </header>
+        </div>
+    </nav>
 
     <main class="mx-auto max-w-6xl px-4 py-12">
         <h1 class="mb-8 text-3xl font-extrabold text-emerald-800">Tous les logements</h1>
 
         <p th:if="${#lists.isEmpty(logements)}" class="text-slate-500">Aucun logement pour le moment.</p>
+
+        <!-- Barre de recherche -->
+        <form th:if="${!#lists.isEmpty(logements)}" th:action="@{/rechercher}" method="GET"
+              class="mx-auto flex max-w-4xl flex-col gap-4 rounded-3xl bg-white p-4 shadow-lg shadow-emerald-900/5 md:flex-row md:items-end md:rounded-full md:px-8 md:py-4">
+
+            <div class="flex flex-1 flex-col gap-4 sm:flex-row">
+                <div class="flex flex-1 flex-col">
+                    <label for="date-debut" class="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Arrivée</label>
+                    <input type="date" id="date-debut" name="dateDebut" required
+                           class="rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                </div>
+                <div class="flex flex-1 flex-col">
+                    <label for="date-fin" class="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Départ</label>
+                    <input type="date" id="date-fin" name="dateFin" required
+                           class="rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                </div>
+            </div>
+
+            <div class="flex flex-col md:w-32">
+                <label for="voyageurs" class="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Voyageurs</label>
+                <input type="number" id="voyageurs" name="voyageurs" min="1" value="1" required
+                       class="rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+            </div>
+
+            <button type="submit"
+                    class="rounded-full bg-emerald-600 px-8 py-3 font-semibold text-white shadow transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-200">
+                Rechercher
+            </button>
+        </form>
 
         <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             <a th:each="l : ${logements}" th:href="@{/logement/{id}(id=${l.id})}"
