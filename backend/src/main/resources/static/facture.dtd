@@ -1,0 +1,66 @@
+<!ELEMENT facture (dateEmission, personnes, location)>
+<!ATTLIST facture id ID #REQUIRED>
+
+<!-- FACTURE -->
+<!ELEMENT dateEmission (jour, mois, annee)>
+
+<!-- PERSONNES -->
+<!ELEMENT personnes (proprietaire, locataire)>
+<!ELEMENT proprietaire (prenom+, nom, adresse, telephone)>
+<!ELEMENT locataire (prenom+, nom, adresse, telephone)>
+
+<!ELEMENT prenom (#PCDATA)>
+<!ELEMENT nom (#PCDATA)>
+<!ELEMENT telephone (#PCDATA)>
+
+<!-- LOCATION -->
+<!ELEMENT location (dates, logement, nombreVoyageurs, montantParNuit, nombreNuits, montantTotal)>
+<!ATTLIST location id ID #REQUIRED>
+
+<!ELEMENT dates (dateDebut, dateFin)>
+<!ELEMENT dateDebut (jour, mois, annee)>
+<!ELEMENT dateFin (jour, mois, annee)>
+
+<!ELEMENT nombreVoyageurs (#PCDATA)>
+
+<!ELEMENT montantParNuit (#PCDATA)>
+<!ATTLIST montantParNuit devise CDATA #REQUIRED>
+
+<!ELEMENT nombreNuits (#PCDATA)>
+
+<!ELEMENT montantTotal (#PCDATA)>
+<!ATTLIST montantTotal devise CDATA #REQUIRED>
+
+<!-- LOGEMENT -->
+<!ELEMENT logement (adresse, chambres, garage?, piscine?, climatisation?, chauffage?)>
+<!ATTLIST logement id ID #REQUIRED>
+
+<!ELEMENT chambres (litsSimples, litsDoubles)>
+<!ELEMENT litsSimples (#PCDATA)>
+<!ELEMENT litsDoubles (#PCDATA)>
+
+<!-- EQUIPEMENTS -->
+<!ELEMENT garage EMPTY>
+
+<!ELEMENT piscine EMPTY>
+<!ATTLIST piscine couverte (oui | non) #REQUIRED>
+<!ATTLIST piscine type (creusee | semi-enteree | gonflable) #REQUIRED>
+<!ATTLIST piscine nettoyage (chlore | brome | sel) #REQUIRED>
+
+<!ELEMENT climatisation EMPTY>
+<!ATTLIST climatisation type (mobile | fixe) #REQUIRED>
+
+<!ELEMENT chauffage EMPTY>
+<!ATTLIST chauffage type (electrique | gaz | fioul | pompe-a-chaleur | bois | collectif | geothermie) #REQUIRED>
+
+<!-- DATES -->
+<!ELEMENT jour (#PCDATA)>
+<!ELEMENT mois (#PCDATA)>
+<!ELEMENT annee (#PCDATA)>
+
+<!-- ADRESSES -->
+<!ELEMENT adresse (numero, voie, codePostal, ville)>
+<!ELEMENT numero (#PCDATA)>
+<!ELEMENT voie (#PCDATA)>
+<!ELEMENT codePostal (#PCDATA)>
+<!ELEMENT ville (#PCDATA)>
