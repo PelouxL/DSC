@@ -82,10 +82,12 @@
                 </div>
 
                 <div class="p-4">
-                    <h3 class="font-semibold transition group-hover:text-emerald-700" th:text="${l.type}">Type</h3>
+                    <h3 class="font-semibold transition group-hover:text-emerald-700" th:text="${l.nom}">Nom</h3>
+                    <p class="text-sm text-slate-500"
+                        th:text="${l.type}">Type</p>
                     <p th:if="${l.adresse != null}" class="text-sm text-slate-500"
                         th:text="|${l.adresse.numero} ${l.adresse.voie}, ${l.adresse.ville}|">Adresse</p>
-                    <p class="mt-2 text-sm text-slate-500"
+                    <p class="text-sm text-slate-500"
                         th:text="|${l.nbLitSimple} lit(s) simple(s) · ${l.nbLitDouble} lit(s) double(s)|">Lits</p>
                 </div>
             </a>
