@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head>
     <meta charset="utf-8">
@@ -46,6 +46,16 @@
             Réserver un logement
         </h1>
 
+        <div th:if="${erreur}"
+            th:text="${erreur}"
+            class="mb-6 rounded-xl bg-red-100 p-4 text-red-700">
+        </div>
+
+        <div th:if="${success}"
+            class="mb-6 rounded-xl bg-green-100 p-4 text-green-700">
+            Votre réservation a bien été enregistrée !
+        </div>
+
         <div class="grid gap-8 lg:grid-cols-3">
 
             <!-- Formulaire -->
@@ -58,7 +68,7 @@
                     <div class="grid gap-6 sm:grid-cols-2">
                         <div>
                             <label for="dateDebut" class="mb-2 block text-sm font-medium">Date d'arrivée</label>
-                            <input type="date" id="dateDebut" name="dateDebut" required
+                            <input type="date" id="dateDebut" th:min="${dateMinimum}" name="dateDebut" required
                                    class="w-full rounded-xl border border-slate-200 px-4 py-3 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
                         </div>
 
