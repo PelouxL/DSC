@@ -24,7 +24,7 @@ public class LogementService {
     }
 
     public Page<Logement> getLogements(int pageNum) {
-        int nb_element_page = 10;
+        int nb_element_page = 15;
         Pageable pagination = PageRequest.of(pageNum - 1, nb_element_page, Sort.by("id"));
         return logementRepo.findAll(pagination);
     }

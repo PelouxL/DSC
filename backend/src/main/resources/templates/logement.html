@@ -69,6 +69,8 @@
             </button>
         </form>
 
+        <br>
+
         <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             <a th:each="l : ${logements}" th:href="@{/logement/{id}(id=${l.id})}"
                 class="group block max-w-sm overflow-hidden rounded-lg bg-white shadow transition-transform duration-300 hover:scale-105 hover:shadow-xl">
@@ -90,38 +92,38 @@
         </div>
 
         <nav th:if="${totalPages > 1}" class="mt-10 flex flex-wrap items-center justify-between gap-2">
-    <a th:if="${currentPage > 1}" th:href="@{/logement/page/{n}(n=${currentPage - 1})}"
-        class="rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700">Précédent</a>
-    <span th:unless="${currentPage > 1}"
-        class="rounded-full bg-slate-200 px-5 py-2 text-sm font-medium text-slate-400">Précédent</span>
+            <a th:if="${currentPage > 1}" th:href="@{/logement/page/{n}(n=${currentPage - 1})}"
+                class="rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700">Précédent</a>
+            <span th:unless="${currentPage > 1}"
+                class="rounded-full bg-slate-200 px-5 py-2 text-sm font-medium text-slate-400">Précédent</span>
 
-    <!-- Numéros de page de 1 à totalPages -->
-    <div class="flex flex-wrap items-center gap-1">
-        <span th:each="i : ${#numbers.sequence(1, totalPages)}">
-            <a th:if="${currentPage != i}" th:href="@{/logement/page/{n}(n=${i})}" th:text="${i}"
-                class="flex h-9 w-9 items-center justify-center rounded-full bg-white text-sm font-medium text-slate-700 shadow-sm hover:bg-emerald-50 hover:text-emerald-700">
-                1
-            </a>
-            <span th:unless="${currentPage != i}" th:text="${i}"
-                class="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-sm font-semibold text-white shadow-sm">
-                1
-            </span>
-        </span>
-    </div>
+            <!-- Numéros de page de 1 à totalPages -->
+            <div class="flex flex-wrap items-center gap-1">
+                <span th:each="i : ${#numbers.sequence(1, totalPages)}">
+                    <a th:if="${currentPage != i}" th:href="@{/logement/page/{n}(n=${i})}" th:text="${i}"
+                        class="flex h-9 w-9 items-center justify-center rounded-full bg-white text-sm font-medium text-slate-700 shadow-sm hover:bg-emerald-50 hover:text-emerald-700">
+                        1
+                    </a>
+                    <span th:unless="${currentPage != i}" th:text="${i}"
+                        class="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-sm font-semibold text-white shadow-sm">
+                        1
+                    </span>
+                </span>
+            </div>
 
-    <!-- Suivant + Dernière page -->
-    <div class="flex items-center gap-2">
-        <a th:if="${currentPage < totalPages}" th:href="@{/logement/page/{n}(n=${currentPage + 1})}"
-            class="rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700">Suivant</a>
-        <span th:unless="${currentPage < totalPages}"
-            class="rounded-full bg-slate-200 px-5 py-2 text-sm font-medium text-slate-400">Suivant</span>
+            <!-- Suivant + Dernière page -->
+            <div class="flex items-center gap-2">
+                <a th:if="${currentPage < totalPages}" th:href="@{/logement/page/{n}(n=${currentPage + 1})}"
+                    class="rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700">Suivant</a>
+                <span th:unless="${currentPage < totalPages}"
+                    class="rounded-full bg-slate-200 px-5 py-2 text-sm font-medium text-slate-400">Suivant</span>
 
-        <a th:if="${currentPage < totalPages}" th:href="@{/logement/page/{n}(n=${totalPages})}"
-            class="rounded-full bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">Dernière</a>
-        <span th:unless="${currentPage < totalPages}"
-            class="rounded-full bg-slate-200 px-4 py-2 text-sm font-medium text-slate-400">Dernière</span>
-    </div>
-</nav>
+                <a th:if="${currentPage < totalPages}" th:href="@{/logement/page/{n}(n=${totalPages})}"
+                    class="rounded-full bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">Dernière</a>
+                <span th:unless="${currentPage < totalPages}"
+                    class="rounded-full bg-slate-200 px-4 py-2 text-sm font-medium text-slate-400">Dernière</span>
+            </div>
+        </nav>
     </main>
 </body>
 
