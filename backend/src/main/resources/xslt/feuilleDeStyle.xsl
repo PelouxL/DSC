@@ -1,4 +1,3 @@
-
 <?xml version="1.0" encoding="UTF-8"?>
 <xsl:stylesheet version="1.0"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
@@ -211,7 +210,27 @@
                             align-items: flex-start;
                         }
                     }
+
+                    .actions {
+                        text-align: center;
+                        margin: 20px 0;
+                    }
+
+                    .actions a {
+                        display: inline-block;
+                        padding: 12px 20px;
+                        background-color: #3B8C70;
+                        color: white;
+                        text-decoration: none;
+                        border-radius: 8px;
+                        font-weight: bold;
+                    }
+
+                    .actions a:hover {
+                        background-color: #2D6E57;
+                    }
                 </style>
+                <script src="https://cdn.tailwindcss.com"></script>
             </head>
 
             <body>
@@ -235,6 +254,18 @@
                             </p>
                         </div>
                     </header>
+
+                    <!-- TELECHARGER XML -->
+                    <div class="actions">
+                        <a>
+                            <xsl:attribute name="href">
+                                <xsl:text>/reservation/</xsl:text>
+                                <xsl:value-of select="substring-after(@id, 'facture-')"/>
+                                <xsl:text>/facture/xml</xsl:text>
+                            </xsl:attribute>
+                            Télécharger le XML
+                        </a>
+                    </div>
 
                     <!-- PERSONNES -->
                     <section>

@@ -2,11 +2,17 @@ package com.example.dds.controller;
 
 import java.time.LocalDate;
 import java.util.Optional;
+import java.nio.charset.StandardCharsets;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+
+import com.example.dds.service.FactureService;
 
 @Controller
 public class ReservationController {
@@ -15,14 +21,18 @@ public class ReservationController {
     private final AdherentRepository adherentRepo;
     private final ReservationRepository reservationRepo;
 
+    private final FactureService factureService;
+
     public ReservationController(
         LogementRepository logementRepo,
         AdherentRepository adherentRepo,
-        ReservationRepository reservationRepo) {
+        ReservationRepository reservationRepo,
+        FactureService factureService) {
 
         this.logementRepo = logementRepo;
         this.adherentRepo = adherentRepo;
         this.reservationRepo = reservationRepo;
+        this.factureService = factureService;
     }
 
     // Afficher le formulaire de réservation
@@ -100,9 +110,9 @@ public class ReservationController {
         reservation.setNombreVoyageurs(nombreVoyageurs);
         reservation.setMontantParNuit(logement.getMontantParNuit());
 
-        reservationRepo.save(reservation);
+        Reservation reservationEnregistree = reservationRepo.save(reservation);
 
-        return "redirect:/reservation/" + id + "?success=true";
+        return "redirect:/reservation/" + reservationEnregistree.getId() + "/facture";
     }
 
     // Réafficher le formulaire avec un message d'erreur
@@ -111,5 +121,61 @@ public class ReservationController {
         model.addAttribute("dateMinimum", LocalDate.now());
         model.addAttribute("erreur", message);
         return "reservation";
+    }
+
+    // Afficher la facture après la réservation
+    @GetMapping("/reservation/{id}/facture")
+    public ResponseEntity<String> afficherFacture(@PathVariable Long id, Authentication authentication) {
+        Optional<Reservation> reservationOpt = reservationRepo.findById(id);
+
+        if (reservationOpt.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        Reservation reservation = reservationOpt.get();
+
+        if (!aAccesFacture(reservation, authentication)) {
+            return ResponseEntity.status(403).build();
+        }
+
+        String xml = factureService.genererXml(id);
+        String html = factureService.genererHtml(xml);
+
+        return ResponseEntity.ok().contentType(new MediaType("text", "html", StandardCharsets.UTF_8)).body(html);
+    }
+
+    // Télécharger la facture
+    @GetMapping("/reservation/{id}/facture/xml")
+    public ResponseEntity<byte[]> telechargerFactureXml(@PathVariable Long id, Authentication authentication) {
+        Optional<Reservation> reservationOpt = reservationRepo.findById(id);
+
+        if (reservationOpt.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        Reservation reservation = reservationOpt.get();
+
+        if (!aAccesFacture(reservation, authentication)) {
+            return ResponseEntity.status(403).build();
+        }
+
+        String xml = factureService.genererXml(id);
+        byte[] contenu = xml.getBytes(StandardCharsets.UTF_8);
+
+        return ResponseEntity.ok()
+            .contentType(MediaType.APPLICATION_XML)
+            .header(
+                HttpHeaders.CONTENT_DISPOSITION,
+                "attachment; filename=\"facture-" + id + ".xml\""
+            )
+            .body(contenu);
+    }
+
+    // Empêche d'accéder à une facture qui ne nous concerne pas
+    private boolean aAccesFacture(Reservation reservation, Authentication authentication) {
+        String email = authentication.getName();
+        boolean estLocataire = reservation.getLocataire().getEmail().equals(email);
+        boolean estProprietaire = reservation.getLogement().getProprietaire().getEmail().equals(email);
+        return estLocataire || estProprietaire;
     }
 }
