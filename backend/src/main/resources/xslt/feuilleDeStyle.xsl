@@ -229,11 +229,49 @@
                     .actions a:hover {
                         background-color: #2D6E57;
                     }
+                    
+                    html, body {
+                        margin: 0 !important;
+                        padding: 0 !important;
+                        width: 100%;
+                    }
                 </style>
                 <script src="https://cdn.tailwindcss.com"></script>
             </head>
 
-            <body>
+            <body class="m-0 min-h-screen bg-[#E3F0E1] font-sans text-slate-800">
+                <nav aria-label="Navigation principale"
+                    style="position: sticky; top: 0; left: 0; width: 100%; margin: 0; box-sizing: border-box;"
+                    class="z-10 border-b border-emerald-100 bg-white/80 backdrop-blur">
+                    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3">
+                        <a href="/" class="flex items-center gap-2 text-xl font-bold text-emerald-700">
+                            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white">❄</span>
+                            AlloFraicheur
+                        </a>
+                        <ul class="flex flex-wrap items-center gap-1 text-sm font-medium text-slate-700">
+                            <li>
+                                <a href="/" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Accueil</a>
+                            </li>
+                            <li>
+                                <a href="/info" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">À propos</a>
+                            </li>
+                            <li>
+                                <a href="/logement" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Logements</a>
+                            </li>
+                            <li>
+                                <a href="/creeLogement" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Ajouter un logement</a>
+                            </li>
+                        </ul>
+                    </div>
+                </nav>
+                <div class="mx-auto max-w-4xl px-4 pt-6">
+                    <a href="{concat('/reservation/', substring-after(location/logement/@id, 'logement-'))}"
+                    class="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 transition hover:text-emerald-900">
+                        <span>←</span>
+                        Retour à la réservation
+                    </a>
+                </div>
+                <br/>
                 <main class="invoice">
 
                     <!-- EN-TETE -->
