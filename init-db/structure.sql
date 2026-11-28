@@ -112,6 +112,21 @@ CREATE TABLE evenement (
     FOREIGN KEY (id) REFERENCES activite(id)
 );
 
+CREATE TABLE reservation (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    locataire_id INT NOT NULL,
+    logement_id BIGINT NOT NULL,
+    date_debut DATE NOT NULL,
+    date_fin DATE NOT NULL,
+    nombre_voyageurs INT NOT NULL,
+    montant_par_nuit INT NOT NULL,
+    FOREIGN KEY (locataire_id) REFERENCES adherent(id),
+    FOREIGN KEY (logement_id) REFERENCES logement(id),
+    CHECK (date_fin > date_debut),
+    CHECK (nombre_voyageurs > 0),
+    CHECK (montant_par_nuit >= 0)
+);
+
 -- 1. Tables indépendantes
 INSERT INTO adresse (id, numero, voie, code_postal, ville) VALUES
 (1, 10, 'Rue de la Plage', '83000', 'Borgnes-sur-Mer'),
