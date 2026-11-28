@@ -147,7 +147,7 @@
                             </span>
                             / nuit
                         </p>
-                        <a th:href="@{/reserver/logement.id}"
+                        <a th:href="@{/reservation/{id}(id=${logement.id})}"
                         class="rounded-full bg-emerald-600 px-8 py-3 font-semibold text-white shadow transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-200 whitespace-nowrap">
                             Réserver
                         </a>
