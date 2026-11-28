@@ -25,7 +25,7 @@ CREATE TABLE adherent (
 
 -- ATTENTION PAS DE DESCRIPTION
 CREATE TABLE logement (
-    id INT PRIMARY KEY AUTO_INCREMENT,
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
     proprietaire_id INT NOT NULL,
     adresse_id INT NOT NULL,
     secteur_id INT NOT NULL,
