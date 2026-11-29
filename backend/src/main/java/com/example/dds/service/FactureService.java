@@ -6,6 +6,9 @@ import java.io.StringWriter;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
+import java.io.ByteArrayOutputStream;
+import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
+
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.transform.OutputKeys;
@@ -14,6 +17,11 @@ import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 import javax.xml.transform.stream.StreamSource;
+
+import java.io.ByteArrayOutputStream;
+import org.jsoup.Jsoup;
+import org.jsoup.helper.W3CDom;
+import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
@@ -249,4 +257,21 @@ public class FactureService {
         element.setTextContent(valeur == null ? "" : valeur.toString());
         return element;
     }
+
+    // Convertir le HTML de la facture en PDF
+    public byte[] genererPdf(String html) {
+        try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
+            org.jsoup.nodes.Document jsoupDoc = Jsoup.parse(html);
+            org.w3c.dom.Document w3cDoc = new W3CDom().fromJsoup(jsoupDoc);
+
+            PdfRendererBuilder builder = new PdfRendererBuilder();
+            builder.withW3cDocument(w3cDoc, null);
+            builder.toStream(outputStream);
+            builder.run();
+            return outputStream.toByteArray();
+        } catch (Exception e) {
+            throw new RuntimeException("Erreur lors de la génération de la facture PDF.", e);
+        }
+    }
+
 }

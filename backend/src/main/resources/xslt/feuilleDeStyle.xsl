@@ -218,6 +218,7 @@
 
                     .actions a {
                         display: inline-block;
+                        margin: 0 8px;
                         padding: 12px 20px;
                         background-color: #3B8C70;
                         color: white;
@@ -235,6 +236,13 @@
                         padding: 0 !important;
                         width: 100%;
                     }
+
+                    @media print {
+                            .no-print {
+                                display: none;
+                            }
+                    }
+
                 </style>
                 <script src="https://cdn.tailwindcss.com"></script>
             </head>
@@ -293,8 +301,8 @@
                         </div>
                     </header>
 
-                    <!-- TELECHARGER XML -->
-                    <div class="actions">
+                    <!-- TELECHARGER XML ET PDF -->
+                    <div class="actions no-print">
                         <a>
                             <xsl:attribute name="href">
                                 <xsl:text>/reservation/</xsl:text>
@@ -302,6 +310,15 @@
                                 <xsl:text>/facture/xml</xsl:text>
                             </xsl:attribute>
                             Télécharger le XML
+                        </a>
+
+                        <a>
+                            <xsl:attribute name="href">
+                                <xsl:text>/reservation/</xsl:text>
+                                <xsl:value-of select="substring-after(@id, 'facture-')"/>
+                                <xsl:text>/facture/pdf</xsl:text>
+                            </xsl:attribute>
+                            Télécharger le PDF
                         </a>
                     </div>
 

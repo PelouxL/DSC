@@ -1,6 +1,7 @@
 package com.example.dds.controller;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 import jakarta.persistence.*;
 import lombok.Data;
@@ -34,4 +35,18 @@ public class Reservation {
     private Integer montantParNuit;
 
     public Reservation() {}
+
+    public long getNombreNuits() {
+        if (dateDebut == null || dateFin == null) {
+            return 0;
+        }
+        return ChronoUnit.DAYS.between(dateDebut, dateFin);
+    }
+
+    public long getMontantTotal() {
+        if (montantParNuit == null) {
+            return 0;
+        }
+        return getNombreNuits() * montantParNuit;
+    }
 }
