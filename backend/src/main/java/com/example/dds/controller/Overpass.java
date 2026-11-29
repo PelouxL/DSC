@@ -25,11 +25,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
- * V2 — Au démarrage de l'application, récupère les activités de Boulogne-sur-Mer
+ * On récupère les activités de Boulogne-sur-Mer
  * via l'API Overpass (OpenStreetMap) et les insère en base.
  */
 @Component
-public class OverpassImport implements CommandLineRunner {
+public class Overpass implements CommandLineRunner {
 
     private static final int SECTEUR_ID = 4;
 
