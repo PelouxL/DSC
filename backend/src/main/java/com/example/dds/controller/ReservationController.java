@@ -171,6 +171,34 @@ public class ReservationController {
             .body(contenu);
     }
 
+    // Télécharger la facture en PDF
+    @GetMapping("/reservation/{id}/facture/pdf")
+    public ResponseEntity<byte[]> telechargerFacturePdf(@PathVariable Long id, Authentication authentication) {
+        Optional<Reservation> reservationOpt = reservationRepo.findById(id);
+
+        if (reservationOpt.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        Reservation reservation = reservationOpt.get();
+
+        if (!aAccesFacture(reservation, authentication)) {
+            return ResponseEntity.status(403).build();
+        }
+
+        String xml = factureService.genererXml(id);
+        String html = factureService.genererHtml(xml);
+        byte[] contenu = factureService.genererPdf(html);
+
+        return ResponseEntity.ok()
+            .contentType(MediaType.APPLICATION_PDF)
+            .header(
+                HttpHeaders.CONTENT_DISPOSITION,
+                "attachment; filename=\"facture-" + id + ".pdf\""
+            )
+            .body(contenu);
+    }
+
     // Empêche d'accéder à une facture qui ne nous concerne pas
     private boolean aAccesFacture(Reservation reservation, Authentication authentication) {
         String email = authentication.getName();
