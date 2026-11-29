@@ -1,12 +1,11 @@
 package com.example.dds.controller;
 
-<<<<<<< HEAD
 import java.util.HashMap;
-=======
-import java.time.LocalDate;
->>>>>>> dev
 import java.util.Map;
 import java.util.Arrays;
+import java.util.Optional;
+
+import java.time.LocalDate;
 
 import com.example.dds.service.LlmService;
 import com.example.dds.service.LogementService;
@@ -19,8 +18,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.ui.Model;
-import java.util.Optional;
-
+import org.springframework.security.core.Authentication;
 import org.springframework.data.domain.Page;
 
 
@@ -42,6 +40,9 @@ public class LogementController {
 
     @Autowired 
     private LogementRepository logementRepo;
+
+    @Autowired
+    private AdherentRepository adherentRepo;
 
     // Affiche la page avec le formulaire (déplacé depuis HomeController)
     @GetMapping("/creeLogement")
@@ -140,8 +141,21 @@ public class LogementController {
             @RequestParam(required = false) String voie,
             @RequestParam(required = false) String codePostal,
             @RequestParam(required = false) String ville,
+            Authentication authentication,
             Model model
-    ) {
+    ) { 
+        // Vérification de l'existence et récuperation des infos du propriétaire
+        if (authentication == null || !authentication.isAuthenticated()
+                || "anonymousUser".equals(authentication.getPrincipal())) {
+            return "redirect:/formConnexion";
+        }
+
+        Optional<Adherent> adherentOpt = adherentRepo.findByEmail(authentication.getName());
+        if (adherentOpt.isEmpty()) {
+            return "redirect:/formConnexion";
+        }
+
+        // Verification de l'adresse et recupération
         Integer numeroFinal = numVoie != null ? numVoie : 0;
         String voieFinale = voie != null ? voie.trim() : "";
         String cpFinal = codePostal != null ? codePostal.trim() : "";
@@ -159,7 +173,8 @@ public class LogementController {
                     nouvelle.setVille(villeFinale);
                     return nouvelle;
                 });
-
+        
+        // Verification de doublon pour le logement si doublon renvoi sur le form
         if (adresse.getId() != null && repo.existsByAdresse(adresse)) {
             Map<String, Object> donneesFormulaire = new HashMap<>();
             donneesFormulaire.put("nom", logement.getNom());
@@ -184,10 +199,7 @@ public class LogementController {
         }
 
         logement.setAdresse(adresse);
-
-        Adherent proprietaire = new Adherent();
-        proprietaire.setId(1);
-        logement.setProprietaire(proprietaire);
+        logement.setProprietaire(adherentOpt.get());
 
         if (logement.getSecteurId() == null) {
             logement.setSecteurId(1);
