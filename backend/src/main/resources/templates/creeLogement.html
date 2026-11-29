@@ -57,10 +57,7 @@
         <h2 class="mb-6 text-2xl font-extrabold text-emerald-800">Veuillez saisir les informations de votre logement :
         </h2>
         <form th:action="@{/ajouter-logement}" method="POST" class="flex flex-col">
-            <label for="desc" class="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Décrivez votre
-                logement :</label>
-            <textarea id="desc" name="description" rows="5" required
-                class="resize-y rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"></textarea>
+            <textarea id="desc" name="description" rows="5" required placeholder="Ex. : Maison de 120 m² habitables sur un terrain de 600 m², 2 étages. 2 lits doubles et 2 lits simples. Piscine creusée couverte, traitée au sel. Climatisation fixe, chauffage par pompe à chaleur. Salle de bain et WC séparés, télévision, wifi. Garage de 2,10 m de haut. Balcon exposé sud, à 200 m de la route. Animaux acceptés, accessible aux personnes à mobilité réduite. 150 € la nuit." class="resize-y rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"></textarea>
 
             <button type="submit"
                 class="mt-6 self-end rounded-full bg-emerald-600 px-8 py-3 font-semibold text-white shadow transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-200">Analyser
