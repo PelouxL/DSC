@@ -26,7 +26,7 @@ public class Logement {
     @JoinColumn(name = "adresse_id")
     Adresse adresse;
 
-    Long secteurId;
+    Integer secteurId;
     String nom;
     String type;
     Integer montantParNuit;
@@ -72,7 +72,7 @@ public class Logement {
 
     public Logement() {}
 
-    public Logement(Adherent proprietaire, Adresse adresse, Long secteurId, String type, Integer montantParNuit,
+    public Logement(Adherent proprietaire, Adresse adresse, Integer secteurId, String type, Integer montantParNuit,
                     Integer nbLitSimple, Integer nbLitDouble, Boolean garage, Boolean piscine,
                     String climatisation, String chauffage, Boolean balcon) {
         this.proprietaire = proprietaire;
