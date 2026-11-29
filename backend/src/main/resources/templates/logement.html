@@ -36,35 +36,60 @@
     </nav>
 
     <main class="mx-auto max-w-6xl px-4 py-12">
-        <h1 class="mb-8 text-3xl font-extrabold text-emerald-800">Tous les logements</h1>
-
+        <h1 class="mb-8 text-3xl font-extrabold text-emerald-800" th:text="${enRecherche} ? 'Logements disponibles' : 'Tous les logements'">Tous les logements</h1>
         <p th:if="${#lists.isEmpty(logements)}" class="text-slate-500">Aucun logement pour le moment.</p>
 
-        <!-- Barre de recherche -->
-        <form th:if="${!#lists.isEmpty(logements)}" th:action="@{/rechercher}" method="GET"
-              class="mx-auto flex max-w-4xl flex-col gap-4 rounded-3xl bg-white p-4 shadow-lg shadow-emerald-900/5 md:flex-row md:items-end md:rounded-full md:px-8 md:py-4">
+       <!-- Barre de recherche et filtres -->
+        <form th:action="@{/logement}" method="GET"
+            class="w-full rounded-3xl bg-white p-5 shadow-lg shadow-emerald-900/5 xl:flex xl:items-end xl:gap-3 xl:rounded-full xl:px-7 xl:py-4">
 
-            <div class="flex flex-1 flex-col gap-4 sm:flex-row">
-                <div class="flex flex-1 flex-col">
-                    <label for="date-debut" class="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Arrivée</label>
-                    <input type="date" id="date-debut" name="dateDebut" required
-                           class="rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+            <div class="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
+                <div class="min-w-0">
+                    <label for="date-debut" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Arrivée</label>
+                    <input type="date" id="date-debut" name="dateDebut" th:value="${dateDebut}"
+                        class="w-full min-w-0 rounded-full border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
                 </div>
-                <div class="flex flex-1 flex-col">
-                    <label for="date-fin" class="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Départ</label>
-                    <input type="date" id="date-fin" name="dateFin" required
-                           class="rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
-                </div>
-            </div>
 
-            <div class="flex flex-col md:w-32">
-                <label for="voyageurs" class="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Voyageurs</label>
-                <input type="number" id="voyageurs" name="voyageurs" min="1" value="1" required
-                       class="rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                <div class="min-w-0">
+                    <label for="date-fin" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Départ</label>
+                    <input type="date" id="date-fin" name="dateFin" th:value="${dateFin}"
+                        class="w-full min-w-0 rounded-full border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                </div>
+
+                <div class="min-w-0">
+                    <label for="voyageurs" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Voyageurs</label>
+                    <input type="number" id="voyageurs" name="voyageurs" min="1" placeholder="1"
+                        th:value="${voyageurs}"
+                        class="w-full min-w-0 rounded-full border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                </div>
+
+                <div class="min-w-0">
+                    <label for="prix-min" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Prix min (€)</label>
+                    <input type="number" id="prix-min" name="prixMin" min="0" placeholder="0"
+                        th:value="${prixMin}"
+                        class="w-full min-w-0 rounded-full border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                </div>
+
+                <div class="min-w-0">
+                    <label for="prix-max" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Prix max (€)</label>
+                    <input type="number" id="prix-max" name="prixMax" min="0" placeholder="Max"
+                        th:value="${prixMax}"
+                        class="w-full min-w-0 rounded-full border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                </div>
+
+                <div class="min-w-0">
+                    <label for="tri" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Trier par</label>
+                    <select id="tri" name="tri"
+                            class="w-full min-w-0 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                        <option value="" th:selected="${tri == null or tri == ''}">Par défaut</option>
+                        <option value="prix_asc" th:selected="${tri == 'prix_asc'}">Prix croissant</option>
+                        <option value="prix_desc" th:selected="${tri == 'prix_desc'}">Prix décroissant</option>
+                    </select>
+                </div>
             </div>
 
             <button type="submit"
-                    class="rounded-full bg-emerald-600 px-8 py-3 font-semibold text-white shadow transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-200">
+                    class="mt-4 w-full shrink-0 rounded-full bg-emerald-600 px-7 py-2.5 text-sm font-semibold text-white shadow transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-200 xl:mt-0 xl:w-auto">
                 Rechercher
             </button>
         </form>
@@ -94,16 +119,19 @@
         </div>
 
         <nav th:if="${totalPages > 1}" class="mt-10 flex flex-wrap items-center justify-between gap-2">
-            <a th:if="${currentPage > 1}" th:href="@{/logement/page/{n}(n=${currentPage - 1})}"
-                class="rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700">Précédent</a>
+            <a th:if="${currentPage > 1}"
+            th:href="@{/logement(page=${currentPage - 1}, dateDebut=${dateDebut}, dateFin=${dateFin}, voyageurs=${voyageurs}, prixMin=${prixMin}, prixMax=${prixMax}, tri=${tri})}"
+            class="rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700">Précédent</a>
             <span th:unless="${currentPage > 1}"
                 class="rounded-full bg-slate-200 px-5 py-2 text-sm font-medium text-slate-400">Précédent</span>
 
             <!-- Numéros de page de 1 à totalPages -->
             <div class="flex flex-wrap items-center gap-1">
                 <span th:each="i : ${#numbers.sequence(1, totalPages)}">
-                    <a th:if="${currentPage != i}" th:href="@{/logement/page/{n}(n=${i})}" th:text="${i}"
-                        class="flex h-9 w-9 items-center justify-center rounded-full bg-white text-sm font-medium text-slate-700 shadow-sm hover:bg-emerald-50 hover:text-emerald-700">
+                    <a th:if="${currentPage != i}"
+                    th:href="@{/logement(page=${i}, dateDebut=${dateDebut}, dateFin=${dateFin}, voyageurs=${voyageurs}, prixMin=${prixMin}, prixMax=${prixMax}, tri=${tri})}"
+                    th:text="${i}"
+                    class="flex h-9 w-9 items-center justify-center rounded-full bg-white text-sm font-medium text-slate-700 shadow-sm hover:bg-emerald-50 hover:text-emerald-700">
                         1
                     </a>
                     <span th:unless="${currentPage != i}" th:text="${i}"
@@ -115,13 +143,15 @@
 
             <!-- Suivant + Dernière page -->
             <div class="flex items-center gap-2">
-                <a th:if="${currentPage < totalPages}" th:href="@{/logement/page/{n}(n=${currentPage + 1})}"
-                    class="rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700">Suivant</a>
+                <a th:if="${currentPage < totalPages}"
+                th:href="@{/logement(page=${currentPage + 1}, dateDebut=${dateDebut}, dateFin=${dateFin}, voyageurs=${voyageurs}, prixMin=${prixMin}, prixMax=${prixMax}, tri=${tri})}"
+                class="rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700">Suivant</a>
                 <span th:unless="${currentPage < totalPages}"
                     class="rounded-full bg-slate-200 px-5 py-2 text-sm font-medium text-slate-400">Suivant</span>
 
-                <a th:if="${currentPage < totalPages}" th:href="@{/logement/page/{n}(n=${totalPages})}"
-                    class="rounded-full bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">Dernière</a>
+                <a th:if="${currentPage < totalPages}"
+                th:href="@{/logement(page=${totalPages}, dateDebut=${dateDebut}, dateFin=${dateFin}, voyageurs=${voyageurs}, prixMin=${prixMin}, prixMax=${prixMax}, tri=${tri})}"
+                class="rounded-full bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">Dernière</a>
                 <span th:unless="${currentPage < totalPages}"
                     class="rounded-full bg-slate-200 px-4 py-2 text-sm font-medium text-slate-400">Dernière</span>
             </div>

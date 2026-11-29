@@ -42,31 +42,58 @@
             </p>
         </section>
 
-        <!-- Barre de recherche -->
-        <form th:action="@{/rechercher}" method="GET"
-              class="mx-auto flex max-w-4xl flex-col gap-4 rounded-3xl bg-white p-4 shadow-lg shadow-emerald-900/5 md:flex-row md:items-end md:rounded-full md:px-8 md:py-4">
 
-            <div class="flex flex-1 flex-col gap-4 sm:flex-row">
-                <div class="flex flex-1 flex-col">
-                    <label for="date-debut" class="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Arrivée</label>
-                    <input type="date" id="date-debut" name="dateDebut" required
-                           class="rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
-                </div>
-                <div class="flex flex-1 flex-col">
-                    <label for="date-fin" class="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Départ</label>
-                    <input type="date" id="date-fin" name="dateFin" required
-                           class="rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
-                </div>
-            </div>
+        <!-- Barre de recherche et filtres -->
+        <form th:action="@{/logement}" method="GET"
+            class="w-full rounded-3xl bg-white p-5 shadow-lg shadow-emerald-900/5 xl:flex xl:items-end xl:gap-3 xl:rounded-full xl:px-7 xl:py-4">
 
-            <div class="flex flex-col md:w-32">
-                <label for="voyageurs" class="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Voyageurs</label>
-                <input type="number" id="voyageurs" name="voyageurs" min="1" value="1" required
-                       class="rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+            <div class="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
+                <div class="min-w-0">
+                    <label for="date-debut" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Arrivée</label>
+                    <input type="date" id="date-debut" name="dateDebut" th:value="${dateDebut}"
+                        class="w-full min-w-0 rounded-full border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                </div>
+
+                <div class="min-w-0">
+                    <label for="date-fin" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Départ</label>
+                    <input type="date" id="date-fin" name="dateFin" th:value="${dateFin}"
+                        class="w-full min-w-0 rounded-full border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                </div>
+
+                <div class="min-w-0">
+                    <label for="voyageurs" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Voyageurs</label>
+                    <input type="number" id="voyageurs" name="voyageurs" min="1" placeholder="1"
+                        th:value="${voyageurs}"
+                        class="w-full min-w-0 rounded-full border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                </div>
+
+                <div class="min-w-0">
+                    <label for="prix-min" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Prix min (€)</label>
+                    <input type="number" id="prix-min" name="prixMin" min="0" placeholder="0"
+                        th:value="${prixMin}"
+                        class="w-full min-w-0 rounded-full border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                </div>
+
+                <div class="min-w-0">
+                    <label for="prix-max" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Prix max (€)</label>
+                    <input type="number" id="prix-max" name="prixMax" min="0" placeholder="Max"
+                        th:value="${prixMax}"
+                        class="w-full min-w-0 rounded-full border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                </div>
+
+                <div class="min-w-0">
+                    <label for="tri" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Trier par</label>
+                    <select id="tri" name="tri"
+                            class="w-full min-w-0 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                        <option value="" th:selected="${tri == null or tri == ''}">Par défaut</option>
+                        <option value="prix_asc" th:selected="${tri == 'prix_asc'}">Prix croissant</option>
+                        <option value="prix_desc" th:selected="${tri == 'prix_desc'}">Prix décroissant</option>
+                    </select>
+                </div>
             </div>
 
             <button type="submit"
-                    class="rounded-full bg-emerald-600 px-8 py-3 font-semibold text-white shadow transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-200">
+                    class="mt-4 w-full shrink-0 rounded-full bg-emerald-600 px-7 py-2.5 text-sm font-semibold text-white shadow transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-200 xl:mt-0 xl:w-auto">
                 Rechercher
             </button>
         </form>
