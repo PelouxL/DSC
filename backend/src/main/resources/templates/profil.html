@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon profil – AlloFraicheur</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-[#E3F0E1] font-sans text-slate-800">
+
+    <nav aria-label="Navigation principale"
+        class="sticky top-0 z-10 border-b border-emerald-100 bg-white/80 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3">
+            <a th:href="@{/}" class="flex items-center gap-2 text-xl font-bold text-emerald-700">
+                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white">❄</span>
+                AlloFraicheur
+            </a>
+            <ul class="flex flex-wrap items-center gap-1 text-sm font-medium text-slate-700">
+                <li><a th:href="@{/}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Accueil</a></li>
+                <li><a th:href="@{/profil}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Profil</a></li>
+                <li><a th:href="@{/info}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">À propos</a></li>
+                <li><a th:href="@{/logement}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Logements</a></li>
+                <li><a th:href="@{/creeLogement}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Ajouter un logement</a></li>
+                <li sec:authorize="isAuthenticated()">
+                    <a th:href="@{/profil}" class="rounded-full bg-emerald-50 px-4 py-2 font-semibold text-emerald-700">Mon profil</a>
+                </li>
+                <li sec:authorize="!isAuthenticated()">
+                    <a th:href="@{/formConnexion}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se connecter</a>
+                </li>
+                <li sec:authorize="isAuthenticated()">
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se déconnecter</button>
+                    </form>
+                </li>
+                <li sec:authorize="!isAuthenticated()">
+                    <a th:href="@{/formInscription}" class="rounded-full bg-emerald-600 px-4 py-2 text-white transition hover:bg-emerald-700">Inscription</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-6xl space-y-10 px-4 py-10">
+
+        <!-- En-tête du profil -->
+        <section class="flex flex-wrap items-center justify-between gap-6 rounded-3xl bg-white p-6 shadow-sm sm:p-8">
+            <div class="flex items-center gap-4">
+                <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-2xl font-bold text-white"
+                     th:text="${!#strings.isEmpty(adherent.prenom) ? #strings.toUpperCase(#strings.substring(adherent.prenom, 0, 1)) : 'U'}">
+                    U
+                </div>
+                <div>
+                    <h1 class="text-2xl font-extrabold text-emerald-800 sm:text-3xl"
+                        th:text="|${adherent.prenom} ${adherent.nom}|">
+                        Prénom Nom
+                    </h1>
+                    <p class="text-sm text-slate-500" th:text="${adherent.email}">email@exemple.fr</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3 text-sm">
+                <div class="rounded-2xl bg-[#f0f7ef] px-4 py-3 text-center">
+                    <span class="block text-xs font-semibold uppercase tracking-wide text-slate-500">Note</span>
+                    <strong class="text-lg text-emerald-700"
+                            th:text="${adherent.note != null ? adherent.note + ' / 5' : 'Nouveau'}">
+                        Nouveau
+                    </strong>
+                </div>
+                <div class="rounded-2xl bg-[#f0f7ef] px-4 py-3 text-center">
+                    <span class="block text-xs font-semibold uppercase tracking-wide text-slate-500">Réservations</span>
+                    <strong class="text-lg text-emerald-700" th:text="${#lists.size(mesReservations)}">0</strong>
+                </div>
+                <div class="rounded-2xl bg-[#f0f7ef] px-4 py-3 text-center">
+                    <span class="block text-xs font-semibold uppercase tracking-wide text-slate-500">Logements</span>
+                    <strong class="text-lg text-emerald-700" th:text="${#lists.size(mesLogements)}">0</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- Message de confirmation -->
+        <div th:if="${success}" th:text="${success}"
+             class="rounded-2xl bg-green-100 p-4 font-medium text-green-800">
+            Modifications enregistrées.
+        </div>
+
+        <!-- Informations personnelles & Adresse -->
+        <section class="rounded-3xl bg-white p-6 shadow-sm sm:p-8">
+            <h2 class="mb-6 text-xl font-bold text-emerald-800">Mes informations personnelles</h2>
+
+            <form th:action="@{/profil}" method="post" class="space-y-6">
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <div>
+                        <label for="prenom" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Prénom</label>
+                        <input type="text" id="prenom" name="prenom" th:value="${adherent.prenom}" required
+                               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                    </div>
+
+                    <div>
+                        <label for="nom" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Nom</label>
+                        <input type="text" id="nom" name="nom" th:value="${adherent.nom}" required
+                               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                    </div>
+
+                    <div>
+                        <label for="telephone" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Téléphone</label>
+                        <input type="tel" id="telephone" name="telephone" th:value="${adherent.telephone}"
+                               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                    </div>
+
+                    <div>
+                        <label for="email" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Email (identifiant)</label>
+                        <input type="email" id="email" th:value="${adherent.email}" disabled
+                               class="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-slate-500">
+                    </div>
+                </div>
+
+                <div class="border-t border-slate-100 pt-5">
+                    <h3 class="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-500">Adresse</h3>
+                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <div>
+                            <label for="numero" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Numéro</label>
+                            <input type="number" id="numero" name="numero" th:value="${adherent.adresse?.numero}"
+                                   class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                        </div>
+
+                        <div class="lg:col-span-2">
+                            <label for="voie" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Voie</label>
+                            <input type="text" id="voie" name="voie" th:value="${adherent.adresse?.voie}"
+                                   class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                        </div>
+
+                        <div>
+                            <label for="codePostal" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Code postal</label>
+                            <input type="text" id="codePostal" name="codePostal" th:value="${adherent.adresse?.codePostal}"
+                                   class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label for="ville" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Ville</label>
+                            <input type="text" id="ville" name="ville" th:value="${adherent.adresse?.ville}"
+                                   class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label for="nouveauMdp" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Nouveau mot de passe (optionnel)</label>
+                            <input type="password" id="nouveauMdp" name="nouveauMdp" placeholder="Laisser vide pour ne pas changer"
+                                   class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="submit"
+                            class="rounded-full bg-emerald-600 px-7 py-2.5 text-sm font-semibold text-white shadow transition hover:bg-emerald-700">
+                        Enregistrer les modifications
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Mes réservations -->
+        <section class="rounded-3xl bg-white p-6 shadow-sm sm:p-8">
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+                <h2 class="text-xl font-bold text-emerald-800">Mes réservations</h2>
+                <a th:href="@{/logement}" class="text-sm font-semibold text-emerald-700 hover:underline">
+                    Trouver un logement →
+                </a>
+            </div>
+
+            <p th:if="${#lists.isEmpty(mesReservations)}" class="text-sm text-slate-500">
+                Vous n'avez effectué aucune réservation pour le moment.
+            </p>
+
+            <div th:if="${!#lists.isEmpty(mesReservations)}" class="space-y-4">
+                <div th:each="r : ${mesReservations}"
+                     class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 p-4 sm:flex-row sm:items-center">
+                    <div>
+                        <a th:href="@{/logement/{id}(id=${r.logement.id})}"
+                           class="text-lg font-bold text-slate-800 hover:text-emerald-700"
+                           th:text="${r.logement.nom ?: r.logement.type}">
+                            Logement
+                        </a>
+                        <p class="text-sm text-slate-500"
+                           th:text="|Du ${#temporals.format(r.dateDebut, 'dd/MM/yyyy')} au ${#temporals.format(r.dateFin, 'dd/MM/yyyy')} · ${r.nombreNuits} nuit(s) · ${r.nombreVoyageurs} voyageur(s)|">
+                            Dates
+                        </p>
+                        <p class="mt-1 text-sm font-semibold text-emerald-700"
+                           th:text="|Total : ${r.montantTotal} € (${r.montantParNuit} € / nuit)|">
+                            Total
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 text-xs font-semibold">
+                        <a th:href="@{/reservation/{id}/facture(id=${r.id})}"
+                        class="rounded-full bg-emerald-600 px-4 py-2 text-white transition hover:bg-emerald-700">
+                            Voir la facture
+                        </a>
+                        <a th:href="@{/reservation/{id}/facture/pdf(id=${r.id})}"
+                        class="rounded-full border border-emerald-600 px-4 py-2 text-emerald-700 transition hover:bg-emerald-50">
+                            PDF
+                        </a>
+                        <a th:href="@{/reservation/{id}/facture/xml(id=${r.id})}"
+                        class="rounded-full border border-slate-300 px-4 py-2 text-slate-600 transition hover:bg-slate-50">
+                            XML
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mes logements proposés (si l'adhérent possède des logements) -->
+        <section th:if="${!#lists.isEmpty(mesLogements)}" class="rounded-3xl bg-white p-6 shadow-sm sm:p-8">
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+                <h2 class="text-xl font-bold text-emerald-800">Mes logements proposés</h2>
+                <a th:href="@{/creeLogement}"
+                   class="rounded-full bg-emerald-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700">
+                    + Ajouter un logement
+                </a>
+            </div>
+
+            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <a th:each="l : ${mesLogements}" th:href="@{/logement/{id}(id=${l.id})}"
+                   class="group block overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:border-emerald-300 hover:shadow-md">
+                    <div class="relative h-32 bg-gradient-to-r from-amber-200 to-rose-200">
+                        <div class="absolute inset-0 flex items-end bg-gradient-to-t from-black/40 p-3">
+                            <span class="font-semibold text-white" th:text="|${l.montantParNuit} € / nuit|">Prix</span>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-semibold group-hover:text-emerald-700" th:text="${l.nom ?: l.type}">Nom</h3>
+                        <p th:if="${l.adresse != null}" class="text-sm text-slate-500"
+                           th:text="|${l.adresse.numero} ${l.adresse.voie}, ${l.adresse.ville}|">Adresse</p>
+                        <p class="mt-1 text-xs text-slate-500"
+                           th:text="|${l.nbLitSimple ?: 0} lit(s) simple(s) · ${l.nbLitDouble ?: 0} lit(s) double(s)|">Lits</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+    </main>
+</body>
+</html>

@@ -12,4 +12,6 @@ public interface AdherentRepository extends CrudRepository<Adherent, Integer> {
     Optional<Adherent> findByEmail(String email);
 
     Boolean existsByEmail(String email);
+
+  
 }

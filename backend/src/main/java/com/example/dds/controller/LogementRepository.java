@@ -1,5 +1,7 @@
 package com.example.dds.controller;
 
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -26,5 +28,8 @@ public interface LogementRepository extends JpaRepository<Logement, Long> {
             @Param("prixMin") Integer prixMin,
             @Param("prixMax") Integer prixMax,
             Pageable pageable);
+
+            
+    List<Logement> findByProprietaire(Adherent proprietaire);
 
 }

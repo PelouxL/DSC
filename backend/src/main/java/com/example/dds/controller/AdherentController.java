@@ -1,6 +1,11 @@
 package com.example.dds.controller;
 
+import java.util.List;
+import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.ui.Model;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -9,6 +14,8 @@ import com.example.dds.secu.AdherentService;
 import org.springframework.ui.Model;
 
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 
 @Controller 
@@ -22,6 +29,12 @@ public class AdherentController {
 
     @Autowired 
     AdresseRepository adresseRepo;
+
+    @Autowired 
+    ReservationRepository reservationRepo;
+
+    @Autowired 
+    LogementRepository logementRepo;
 
     AdherentController(AdherentService adherentService) {
         this.adherentService = adherentService;
@@ -85,6 +98,80 @@ public class AdherentController {
 
         return "redirect:/formConnexion";
     }
-    
-    
+
+    @GetMapping("/profil")
+    public String afficherProfil(Authentication authentication, Model model) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return "redirect:/formConnexion";
+        }
+
+        Optional<Adherent> adherentOpt = adherentRepo.findByEmail(authentication.getName());
+        if (adherentOpt.isEmpty()) {
+            return "redirect:/formConnexion";
+        }
+
+        Adherent adherent = adherentOpt.get();
+        List<Reservation> mesReservations = reservationRepo.findByLocataireOrderByDateDebutDesc(adherent);
+        List<Logement> mesLogements = logementRepo.findByProprietaire(adherent);
+
+        model.addAttribute("adherent", adherent);
+        model.addAttribute("mesReservations", mesReservations);
+        model.addAttribute("mesLogements", mesLogements);
+
+        return "profil";
+    }
+
+    // Mettre à jour les informations du profil
+    @PostMapping("/profil")
+    public String modifierProfil(
+            @RequestParam String prenom,
+            @RequestParam String nom,
+            @RequestParam(required = false) String telephone,
+            @RequestParam(required = false) Integer numero,
+            @RequestParam(required = false) String voie,
+            @RequestParam(required = false) String codePostal,
+            @RequestParam(required = false) String ville,
+            @RequestParam(required = false) String nouveauMdp,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return "redirect:/formConnexion";
+        }
+
+        Optional<Adherent> adherentOpt = adherentRepo.findByEmail(authentication.getName());
+        if (adherentOpt.isEmpty()) {
+            return "redirect:/formConnexion";
+        }
+
+        Adherent adherent = adherentOpt.get();
+        adherent.setPrenom(prenom);
+        adherent.setNom(nom);
+        adherent.setTelephone(telephone);
+
+        // Mise à jour ou création de l'adresse uniquement si au moins un champ est renseigné
+        boolean aUneAdresse = numero != null
+                || (voie != null && !voie.isBlank())
+                || (codePostal != null && !codePostal.isBlank())
+                || (ville != null && !ville.isBlank());
+
+        if (aUneAdresse || adherent.getAdresse() != null) {
+            Adresse adresse = adherent.getAdresse() != null ? adherent.getAdresse() : new Adresse();
+            adresse.setNumero(numero);
+            adresse.setVoie(voie);
+            adresse.setCodePostal(codePostal);
+            adresse.setVille(ville);
+            adherent.setAdresse(adresse);
+        }
+
+        // Mise à jour du mot de passe uniquement si un nouveau est saisi
+        if (nouveauMdp != null && !nouveauMdp.isBlank()) {
+            adherentService.setComputingDerivedPassword(adherent, nouveauMdp);
+        }
+
+        adherentRepo.save(adherent);
+        redirectAttributes.addFlashAttribute("success", "Vos informations ont bien été mises à jour.");
+
+        return "redirect:/profil";
+    }
 }
