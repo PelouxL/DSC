@@ -30,6 +30,7 @@ public class WebSecu {
                     mvc.matcher("/activites/**"),
                     mvc.matcher("/formInscription"), 
                     mvc.matcher("/formConnexion"),
+                    mvc.matcher("/info"),
                     mvc.matcher("/meteo.js"),  
                     mvc.matcher("/css/**")
                 ).permitAll()
