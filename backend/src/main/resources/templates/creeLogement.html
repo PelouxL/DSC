@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,6 +8,7 @@
     <link rel="stylesheet" th:href="@{/creeLogement.css}">
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
+
 <body class="min-h-screen bg-[#E3F0E1] font-sans text-slate-800">
     <nav aria-label="Navigation principale"
         class="sticky top-0 z-10 border-b border-emerald-100 bg-white/80 backdrop-blur">
@@ -16,41 +18,63 @@
                 AlloFraicheur
             </a>
             <ul class="flex flex-wrap items-center gap-1 text-sm font-medium text-slate-700">
-                <li><a th:href="@{/}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Accueil</a></li>
-                <li><a th:href="@{/info}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">À propos</a></li>
-                <li><a th:href="@{/logement}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Logements</a></li>
-                <li><a th:href="@{/creeLogement}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Ajouter un logement</a></li>
-                <li sec:authorize="!isAuthenticated()"><a th:href="@{/formConnexion}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se connecter</a></li>
+                <li><a th:href="@{/}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Accueil</a>
+                </li>
+                <li><a th:href="@{/info}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">À
+                        propos</a></li>
+                <li><a th:href="@{/logement}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Logements</a>
+                </li>
+                <li><a th:href="@{/creeLogement}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Ajouter un
+                        logement</a></li>
+                <li sec:authorize="!isAuthenticated()"><a th:href="@{/formConnexion}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se
+                        connecter</a></li>
                 <li sec:authorize="isAuthenticated()">
                     <form th:action="@{/logout}" method="post">
-                        <button type="submit" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se déconnecter</button>
+                        <button type="submit"
+                            class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se
+                            déconnecter</button>
                     </form>
                 </li>
                 <li sec:authorize="!isAuthenticated()">
-                    <a th:href="@{/formInscription}" class="rounded-full bg-emerald-600 px-4 py-2 text-white transition hover:bg-emerald-700">Inscription</a>
+                    <a th:href="@{/formInscription}"
+                        class="rounded-full bg-emerald-600 px-4 py-2 text-white transition hover:bg-emerald-700">Inscription</a>
                 </li>
             </ul>
         </div>
     </nav>
-    <header>
-        <h1>Edit To Json</h1>
-        <p>Ici nous appelons un LLM pour récupérer les infos et les transmettre en JSON</p>
+    <header class="px-4 py-12 text-center sm:py-16">
+        <h1 class="text-3xl font-extrabold tracking-tight text-emerald-800 sm:text-5xl">Edit To Json</h1>
+        <p class="mx-auto mt-3 max-w-xl text-slate-600">Ici nous appelons un LLM pour récupérer les infos et les
+            transmettre en JSON</p>
     </header>
-    
-    <main>
-        <h2>Veuillez saisir les informations de votre logement :</h2>
-        <form th:action="@{/ajouter-logement}" method="POST">
-            <label for="desc">Décrivez votre logement :</label>
-            <textarea id="desc" name="description" rows="5" required></textarea>
-    
-            <button type="submit">Analyser et Ajouter</button>
+
+    <main class="mx-4 rounded-3xl bg-white p-6 shadow-lg shadow-emerald-900/5 sm:mx-auto sm:max-w-3xl sm:p-10">
+        <h2 class="mb-6 text-2xl font-extrabold text-emerald-800">Veuillez saisir les informations de votre logement :
+        </h2>
+        <form th:action="@{/ajouter-logement}" method="POST" class="flex flex-col">
+            <label for="desc" class="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Décrivez votre
+                logement :</label>
+            <textarea id="desc" name="description" rows="5" required
+                class="resize-y rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"></textarea>
+
+            <button type="submit"
+                class="mt-6 self-end rounded-full bg-emerald-600 px-8 py-3 font-semibold text-white shadow transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-200">Analyser
+                et Ajouter</button>
         </form>
-    
+
     </main>
-    
-    <div id="resultat"></div>
-    <footer>
+
+    <div id="resultat"
+        class="mx-4 mt-6 rounded-3xl bg-white p-6 shadow-lg shadow-emerald-900/5 empty:hidden sm:mx-auto sm:max-w-3xl sm:p-10">
+    </div>
+    <footer class="px-4 py-10 text-center text-sm text-slate-500">
         <p>Merci</p>
     </footer>
 </body>
+
 </html>

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,6 +8,7 @@
     <link rel="stylesheet" th:href="@{/css/connexion.css}">
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
+
 <body class="min-h-screen bg-[#E3F0E1] font-sans text-slate-800">
     <nav aria-label="Navigation principale"
         class="sticky top-0 z-10 border-b border-emerald-100 bg-white/80 backdrop-blur">
@@ -16,34 +18,52 @@
                 AlloFraicheur
             </a>
             <ul class="flex flex-wrap items-center gap-1 text-sm font-medium text-slate-700">
-                <li><a th:href="@{/}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Accueil</a></li>
-                <li><a th:href="@{/info}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">À propos</a></li>
-                <li><a th:href="@{/logement}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Logements</a></li>
-                <li><a th:href="@{/creeLogement}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Ajouter un logement</a></li>
-                <li sec:authorize="!isAuthenticated()"><a th:href="@{/formConnexion}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se connecter</a></li>
+                <li><a th:href="@{/}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Accueil</a>
+                </li>
+                <li><a th:href="@{/info}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">À
+                        propos</a></li>
+                <li><a th:href="@{/logement}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Logements</a>
+                </li>
+                <li><a th:href="@{/creeLogement}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Ajouter un
+                        logement</a></li>
+                <li sec:authorize="!isAuthenticated()"><a th:href="@{/formConnexion}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se
+                        connecter</a></li>
                 <li sec:authorize="isAuthenticated()">
                     <form th:action="@{/logout}" method="post">
-                        <button type="submit" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se déconnecter</button>
+                        <button type="submit"
+                            class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se
+                            déconnecter</button>
                     </form>
                 </li>
                 <li sec:authorize="!isAuthenticated()">
-                    <a th:href="@{/formInscription}" class="rounded-full bg-emerald-600 px-4 py-2 text-white transition hover:bg-emerald-700">Inscription</a>
+                    <a th:href="@{/formInscription}"
+                        class="rounded-full bg-emerald-600 px-4 py-2 text-white transition hover:bg-emerald-700">Inscription</a>
                 </li>
             </ul>
         </div>
     </nav>
-    <h1> Connexion de votre compte.</h1>
-    <div th:if="${error}" th:text="${error}" style="background: darkred; color:white; text-align: center; font-size: 30px; padding: 1em;"></div>
-    
-    <form th:action="@{/formConnexion}" method="POST" class="form-connexion">
-        <div>
-            <label for="email">email</label>
-            <input type="email" id="email" name="email">
+    <h1 class="px-4 py-12 text-center text-3xl font-extrabold tracking-tight text-emerald-800 sm:py-16 sm:text-5xl">
+        Connexion de votre compte.</h1>
+    <div th:if="${error}" th:text="${error}" class="mx-4 mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-center font-medium text-red-700 sm:mx-auto sm:max-w-md">
+    </div>
+
+    <form th:action="@{/formConnexion}" method="POST" class="form-connexion mx-4 mb-16 grid gap-5 rounded-3xl bg-white p-6 shadow-lg shadow-emerald-900/5 sm:mx-auto sm:max-w-md sm:p-10">
+        <div class="flex flex-col">
+            <label for="email" class="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">email</label>
+            <input type="email" id="email" name="email" class="rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
         </div>
-        <div>
-            <label for="mdp">mot de passe</label>
-            <input type="password" id="mdp" name="mdp">
+        <div class="flex flex-col">
+            <label for="mdp" class="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">mot de passe</label>
+            <input type="password" id="mdp" name="mdp" class="rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
         </div>
-        
-        <button type="submit">Connexion</button>
+
+        <button type="submit" class="mt-2 rounded-full bg-emerald-600 px-8 py-3 font-semibold text-white shadow transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-200">Connexion</button>
     </form>
+</body>
+a
+</html>
