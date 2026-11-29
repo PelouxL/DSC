@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.Authentication;
 import org.springframework.ui.Model;
 import org.springframework.stereotype.Controller;
@@ -12,6 +13,9 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import com.example.dds.secu.AdherentService;
 
 import org.springframework.ui.Model;
+
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -87,14 +91,31 @@ public class AdherentController {
     @PostMapping("/formInscription")
     public String verifInscription(@ModelAttribute Adherent adherent, Model model) {
 
+        if (adherent.getEmail() != null) {
+            adherent.setEmail(adherent.getEmail().trim());
+        }
+        if (adherent.getTelephone() != null) {
+            adherent.setTelephone(adherent.getTelephone().trim());
+        }
+
         if (adherentRepo.existsByEmail(adherent.getEmail())) {
             model.addAttribute("error", "Cet email est déjà associé à un compte.");
             return "inscription";
         }
 
-        adherentService.setComputingDerivedPassword(adherent, adherent.getMdp());
+        if (adherent.getTelephone() != null && !adherent.getTelephone().isBlank()
+                && adherentRepo.existsByTelephone(adherent.getTelephone())) {
+            model.addAttribute("error", "Ce numéro de téléphone est déjà associé à un compte.");
+            return "inscription";
+        }
 
-        adherentRepo.save(adherent);
+        try {
+            adherentService.setComputingDerivedPassword(adherent, adherent.getMdp());
+            adherentRepo.save(adherent);
+        } catch (DataIntegrityViolationException e) {
+            model.addAttribute("error", "Un compte existe déjà avec cet email ou ce numéro de téléphone.");
+            return "inscription";
+        }
 
         return "redirect:/formConnexion";
     }
@@ -114,9 +135,15 @@ public class AdherentController {
         List<Reservation> mesReservations = reservationRepo.findByLocataireOrderByDateDebutDesc(adherent);
         List<Logement> mesLogements = logementRepo.findByProprietaire(adherent);
 
+        List<Reservation> reservationsLogements =
+                reservationRepo.findByLogement_ProprietaireOrderByDateDebutAsc(adherent);
+        Map<Long, List<Reservation>> reservationsParLogement = reservationsLogements.stream()
+                .collect(Collectors.groupingBy(r -> r.getLogement().getId()));
+
         model.addAttribute("adherent", adherent);
         model.addAttribute("mesReservations", mesReservations);
         model.addAttribute("mesLogements", mesLogements);
+        model.addAttribute("reservationsParLogement", reservationsParLogement);
 
         return "profil";
     }

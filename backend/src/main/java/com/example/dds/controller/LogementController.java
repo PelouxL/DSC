@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Arrays;
 import java.util.Optional;
-
+import java.util.Set;
 import java.time.LocalDate;
 
 import com.example.dds.service.LlmService;
@@ -44,6 +44,12 @@ public class LogementController {
 
     @Autowired
     private AdherentRepository adherentRepo;
+
+    private static final Set<String> PISCINE_TYPES_VALIDES = Set.of("creusee", "semi-enteree", "gonflable");
+    private static final Set<String> PISCINE_NETTOYAGES_VALIDES = Set.of("chlore", "brome", "sel");
+    private static final Set<String> CLIM_VALIDES = Set.of("fixe", "mobile");
+    private static final Set<String> CHAUFFAGES_VALIDES = Set.of(
+            "electrique", "gaz", "fioul", "pompe a chaleur", "bois", "collectif", "geothermie");
 
     // Affiche la page avec le formulaire (déplacé depuis HomeController)
     @GetMapping("/creeLogement")
@@ -154,6 +160,9 @@ public class LogementController {
         return "modifier_logement";
     }
 
+  
+
+    // Enregistrer les modifications
     @PostMapping("/logement/{id}/modifier")
     public String enregistrerModification(
             @PathVariable long id,
@@ -163,6 +172,7 @@ public class LogementController {
             @RequestParam(required = false) String codePostal,
             @RequestParam(required = false) String ville,
             Authentication authentication,
+            Model model,
             RedirectAttributes redirectAttributes) {
 
         Optional<Logement> opt = repo.findById(id);
@@ -175,6 +185,23 @@ public class LogementController {
             return "redirect:/logement/" + id;
         }
 
+        // Validation complète des données saisies
+        String erreur = validerLogement(formLogement, numVoie, voie, codePostal, ville);
+        if (erreur != null) {
+            // On rattache l'id et l'adresse saisie à formLogement pour réafficher le formulaire sans perte
+            formLogement.setId(id);
+            Adresse adresseTemp = new Adresse();
+            adresseTemp.setNumero(numVoie);
+            adresseTemp.setVoie(voie);
+            adresseTemp.setCodePostal(codePostal);
+            adresseTemp.setVille(ville);
+            formLogement.setAdresse(adresseTemp);
+
+            model.addAttribute("logement", formLogement);
+            model.addAttribute("erreur", erreur);
+            return "modifier_logement";
+        }
+
         // Informations générales
         existant.setNom(nettoyerTexte(formLogement.getNom()));
         existant.setType(nettoyerTexte(formLogement.getType()));
@@ -182,27 +209,33 @@ public class LogementController {
         existant.setMontantParNuit(formLogement.getMontantParNuit());
 
         // Capacité et surfaces
-        existant.setNbLitSimple(formLogement.getNbLitSimple());
-        existant.setNbLitDouble(formLogement.getNbLitDouble());
+        existant.setNbLitSimple(formLogement.getNbLitSimple() != null ? formLogement.getNbLitSimple() : 0);
+        existant.setNbLitDouble(formLogement.getNbLitDouble() != null ? formLogement.getNbLitDouble() : 0);
         existant.setNbEtages(formLogement.getNbEtages());
         existant.setSurfaceHabitable(formLogement.getSurfaceHabitable());
         existant.setSurfaceTotale(formLogement.getSurfaceTotale());
 
-        // Piscine (null si absente pour respecter les ENUM SQL)
+        // Piscine : cohérence stricte avec la DTD et la BDD
         boolean aPiscine = Boolean.TRUE.equals(formLogement.getPiscine());
         existant.setPiscine(aPiscine);
-        existant.setPiscineCouverte(aPiscine ? Boolean.TRUE.equals(formLogement.getPiscineCouverte()) : null);
-        existant.setPiscineType(aPiscine ? nettoyerTexte(formLogement.getPiscineType()) : null);
-        existant.setPiscineNettoyage(aPiscine ? nettoyerTexte(formLogement.getPiscineNettoyage()) : null);
+        if (aPiscine) {
+            existant.setPiscineCouverte(Boolean.TRUE.equals(formLogement.getPiscineCouverte()));
+            existant.setPiscineType(nettoyerTexte(formLogement.getPiscineType()));
+            existant.setPiscineNettoyage(nettoyerTexte(formLogement.getPiscineNettoyage()));
+        } else {
+            existant.setPiscineCouverte(null);
+            existant.setPiscineType(null);
+            existant.setPiscineNettoyage(null);
+        }
 
-        // Équipements et confort (chaînes vides converties en null pour les ENUM SQL)
+        // Équipements et confort
         existant.setClimatisation(nettoyerTexte(formLogement.getClimatisation()));
         existant.setChauffage(nettoyerTexte(formLogement.getChauffage()));
         existant.setSalleDeBainEtWcSepares(Boolean.TRUE.equals(formLogement.getSalleDeBainEtWcSepares()));
         existant.setTelevision(Boolean.TRUE.equals(formLogement.getTelevision()));
         existant.setWifi(Boolean.TRUE.equals(formLogement.getWifi()));
 
-        // Garage
+        // Garage : nettoyage automatique si décoché
         boolean aGarage = Boolean.TRUE.equals(formLogement.getGarage());
         existant.setGarage(aGarage);
         existant.setGarageHauteur(aGarage ? formLogement.getGarageHauteur() : null);
@@ -215,30 +248,95 @@ public class LogementController {
         existant.setAmenagementPersonneAMobiliteReduite(
                 Boolean.TRUE.equals(formLogement.getAmenagementPersonneAMobiliteReduite()));
 
-        // Mise à jour de l'adresse
-        if (voie != null && !voie.isBlank() && codePostal != null && !codePostal.isBlank() && ville != null && !ville.isBlank()) {
-            Integer numeroFinal = numVoie != null ? numVoie : 0;
-            String voieFinale = voie.trim();
-            String cpFinal = codePostal.trim();
-            String villeFinale = ville.trim();
+        // Adresse
+        Integer numeroFinal = numVoie != null ? numVoie : 0;
+        String voieFinale = voie.trim();
+        String cpFinal = codePostal.trim();
+        String villeFinale = ville.trim();
 
-            Adresse adresse = adresseRepo
-                    .findByNumeroAndVoieIgnoreCaseAndCodePostalAndVilleIgnoreCase(
-                            numeroFinal, voieFinale, cpFinal, villeFinale)
-                    .orElseGet(() -> {
-                        Adresse nouvelle = new Adresse();
-                        nouvelle.setNumero(numeroFinal);
-                        nouvelle.setVoie(voieFinale);
-                        nouvelle.setCodePostal(cpFinal);
-                        nouvelle.setVille(villeFinale);
-                        return nouvelle;
-                    });
-            existant.setAdresse(adresse);
-        }
+        Adresse adresse = adresseRepo
+                .findByNumeroAndVoieIgnoreCaseAndCodePostalAndVilleIgnoreCase(
+                        numeroFinal, voieFinale, cpFinal, villeFinale)
+                .orElseGet(() -> {
+                    Adresse nouvelle = new Adresse();
+                    nouvelle.setNumero(numeroFinal);
+                    nouvelle.setVoie(voieFinale);
+                    nouvelle.setCodePostal(cpFinal);
+                    nouvelle.setVille(villeFinale);
+                    return nouvelle;
+                });
+        existant.setAdresse(adresse);
 
         repo.save(existant);
         redirectAttributes.addFlashAttribute("success", "Les informations du logement ont été mises à jour.");
         return "redirect:/logement/" + id;
+    }
+
+    private String validerLogement(Logement l, Integer numVoie, String voie, String codePostal, String ville) {
+        if (nettoyerTexte(l.getNom()) == null) {
+            return "Le nom du logement est obligatoire.";
+        }
+        if (nettoyerTexte(l.getType()) == null) {
+            return "Le type de logement est obligatoire.";
+        }
+        if (l.getMontantParNuit() == null || l.getMontantParNuit() < 0) {
+            return "Le prix par nuit doit être supérieur ou égal à 0 €.";
+        }
+
+        // Adresse obligatoire
+        if (numVoie == null || numVoie < 0 || nettoyerTexte(voie) == null
+                || nettoyerTexte(codePostal) == null || nettoyerTexte(ville) == null) {
+            return "L'adresse complète du logement (numéro, voie, code postal, ville) est obligatoire.";
+        }
+
+        // Capacité : au moins un couchage
+        int litsSimples = l.getNbLitSimple() != null ? l.getNbLitSimple() : 0;
+        int litsDoubles = l.getNbLitDouble() != null ? l.getNbLitDouble() : 0;
+        if (litsSimples < 0 || litsDoubles < 0 || (litsSimples + litsDoubles) < 1) {
+            return "Le logement doit comporter au moins un lit simple ou un lit double.";
+        }
+
+        // Surfaces et valeurs numériques positives
+        if ((l.getNbEtages() != null && l.getNbEtages() < 0)
+                || (l.getSurfaceHabitable() != null && l.getSurfaceHabitable() < 0)
+                || (l.getSurfaceTotale() != null && l.getSurfaceTotale() < 0)
+                || (l.getDistanceRoute() != null && l.getDistanceRoute() < 0)) {
+            return "Les surfaces, étages et distances ne peuvent pas être négatifs.";
+        }
+        if (l.getSurfaceHabitable() != null && l.getSurfaceTotale() != null
+                && l.getSurfaceTotale() < l.getSurfaceHabitable()) {
+            return "La surface totale ne peut pas être inférieure à la surface habitable.";
+        }
+
+        // Règle Piscine (obligatoire pour facture.dtd et ENUM SQL)
+        if (Boolean.TRUE.equals(l.getPiscine())) {
+            String typePiscine = nettoyerTexte(l.getPiscineType());
+            String nettoyagePiscine = nettoyerTexte(l.getPiscineNettoyage());
+            if (typePiscine == null || !PISCINE_TYPES_VALIDES.contains(typePiscine)) {
+                return "Veuillez sélectionner un type de piscine valide (creusée, semi-enterrée ou gonflable).";
+            }
+            if (nettoyagePiscine == null || !PISCINE_NETTOYAGES_VALIDES.contains(nettoyagePiscine)) {
+                return "Veuillez sélectionner un mode de nettoyage valide pour la piscine (chlore, brome ou sel).";
+            }
+        }
+
+        // Vérification des ENUM Climatisation et Chauffage
+        String clim = nettoyerTexte(l.getClimatisation());
+        if (clim != null && !CLIM_VALIDES.contains(clim)) {
+            return "Le type de climatisation sélectionné est invalide.";
+        }
+
+        String chauffage = nettoyerTexte(l.getChauffage());
+        if (chauffage != null && !CHAUFFAGES_VALIDES.contains(chauffage)) {
+            return "Le type de chauffage sélectionné est invalide.";
+        }
+
+        // Règle Garage
+        if (Boolean.TRUE.equals(l.getGarage()) && l.getGarageHauteur() != null && l.getGarageHauteur() <= 0) {
+            return "La hauteur du garage doit être supérieure à 0 cm.";
+        }
+
+        return null;
     }
 
     @PostMapping("/logement/{id}/supprimer")

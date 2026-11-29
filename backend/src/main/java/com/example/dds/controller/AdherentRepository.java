@@ -13,5 +13,5 @@ public interface AdherentRepository extends CrudRepository<Adherent, Integer> {
 
     Boolean existsByEmail(String email);
 
-  
+    boolean existsByTelephone(String telephone);
 }

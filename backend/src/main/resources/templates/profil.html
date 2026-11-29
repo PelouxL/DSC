@@ -219,22 +219,82 @@
                 </a>
             </div>
 
-            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                <a th:each="l : ${mesLogements}" th:href="@{/logement/{id}(id=${l.id})}"
-                   class="group block overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:border-emerald-300 hover:shadow-md">
-                    <div class="relative h-32 bg-gradient-to-r from-amber-200 to-rose-200">
-                        <div class="absolute inset-0 flex items-end bg-gradient-to-t from-black/40 p-3">
-                            <span class="font-semibold text-white" th:text="|${l.montantParNuit} € / nuit|">Prix</span>
+            <div class="grid gap-6 md:grid-cols-2">
+                <div th:each="l : ${mesLogements}"
+                     th:with="resas=${reservationsParLogement[l.id]}"
+                     class="flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white">
+
+                    <div>
+                        <a th:href="@{/logement/{id}(id=${l.id})}" class="group block">
+                            <div class="relative h-32 bg-gradient-to-r from-amber-200 to-rose-200">
+                                <div class="absolute inset-0 flex items-end bg-gradient-to-t from-black/40 p-3">
+                                    <span class="font-semibold text-white" th:text="|${l.montantParNuit} € / nuit|">Prix</span>
+                                </div>
+                            </div>
+                            <div class="p-4 pb-2">
+                                <h3 class="text-lg font-semibold group-hover:text-emerald-700" th:text="${l.nom ?: l.type}">Nom</h3>
+                                <p th:if="${l.adresse != null}" class="text-sm text-slate-500"
+                                   th:text="|${l.adresse.numero} ${l.adresse.voie}, ${l.adresse.ville}|">Adresse</p>
+                                <p class="mt-1 text-xs text-slate-500"
+                                   th:text="|${l.nbLitSimple ?: 0} lit(s) simple(s) · ${l.nbLitDouble ?: 0} lit(s) double(s)|">Lits</p>
+                            </div>
+                        </a>
+
+                        <!-- Créneaux réservés sur ce logement -->
+                        <div class="mx-4 mt-3 border-t border-slate-100 pt-3">
+                            <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                Périodes réservées
+                            </p>
+
+                            <p th:if="${#lists.isEmpty(resas)}" class="text-xs italic text-slate-400">
+                                Aucune réservation pour le moment.
+                            </p>
+
+                            <ul th:if="${!#lists.isEmpty(resas)}" class="space-y-2">
+                                <li th:each="r : ${resas}"
+                                    class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#f0f7ef] px-3 py-2 text-xs">
+                                    <div>
+                                        <span class="font-semibold text-emerald-800"
+                                              th:text="|Du ${#temporals.format(r.dateDebut, 'dd/MM/yyyy')} au ${#temporals.format(r.dateFin, 'dd/MM/yyyy')}|">
+                                            Dates
+                                        </span>
+                                        <span class="block text-slate-600"
+                                              th:text="|Par ${r.locataire.prenom} ${r.locataire.nom} · ${r.nombreVoyageurs} voy. · ${r.montantTotal} €|">
+                                            Locataire
+                                        </span>
+                                        <span class="block text-slate-600">
+                                            Tél. :
+                                            <a th:if="${!#strings.isEmpty(r.locataire.telephone)}"
+                                            th:href="|tel:${r.locataire.telephone}|"
+                                            th:text="${r.locataire.telephone}"
+                                            class="font-medium text-emerald-700 hover:underline">
+                                                06 00 00 00 00
+                                            </a>
+                                            <span th:if="${#strings.isEmpty(r.locataire.telephone)}" class="italic text-slate-400">
+                                                Non renseigné
+                                            </span>
+                                        </span>
+                                    </div>
+                                    <a th:href="@{/reservation/{id}/facture(id=${r.id})}"
+                                       class="rounded-full bg-white px-3 py-1 font-semibold text-emerald-700 shadow-sm hover:bg-emerald-50">
+                                        Facture
+                                    </a>
+                                </li>
+                            </ul>
                         </div>
                     </div>
-                    <div class="p-4">
-                        <h3 class="font-semibold group-hover:text-emerald-700" th:text="${l.nom ?: l.type}">Nom</h3>
-                        <p th:if="${l.adresse != null}" class="text-sm text-slate-500"
-                           th:text="|${l.adresse.numero} ${l.adresse.voie}, ${l.adresse.ville}|">Adresse</p>
-                        <p class="mt-1 text-xs text-slate-500"
-                           th:text="|${l.nbLitSimple ?: 0} lit(s) simple(s) · ${l.nbLitDouble ?: 0} lit(s) double(s)|">Lits</p>
+
+                    <div class="mt-4 flex justify-end gap-2 border-t border-slate-100 bg-slate-50/60 px-4 py-3 text-xs font-semibold">
+                        <a th:href="@{/logement/{id}(id=${l.id})}"
+                           class="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-slate-700 hover:bg-slate-50">
+                            Voir
+                        </a>
+                        <a th:href="@{/logement/{id}/modifier(id=${l.id})}"
+                           class="rounded-full bg-emerald-600 px-3 py-1.5 text-white hover:bg-emerald-700">
+                            Modifier
+                        </a>
                     </div>
-                </a>
+                </div>
             </div>
         </section>
 

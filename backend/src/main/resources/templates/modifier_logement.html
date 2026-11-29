@@ -34,6 +34,9 @@
         <h1 class="mt-4 mb-8 text-3xl font-extrabold text-emerald-800">
             Modifier le logement
         </h1>
+        <div th:if="${erreur}" th:text="${erreur}"
+            class="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 font-medium text-red-700">
+        </div>
 
         <form th:action="@{/logement/{id}/modifier(id=${logement.id})}" th:object="${logement}" method="post"
               class="space-y-8 rounded-3xl bg-white p-6 shadow-sm sm:p-8">
@@ -250,5 +253,46 @@
             </div>
         </form>
     </main>
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const checkPiscine = document.getElementById("piscine1");
+        const piscineType = document.getElementById("piscineType");
+        const piscineNettoyage = document.getElementById("piscineNettoyage");
+        const piscineCouverte = document.getElementById("piscineCouverte1");
+
+        const checkGarage = document.getElementById("garage1");
+        const garageHauteur = document.getElementById("garageHauteur");
+
+        function majPiscine() {
+            const active = checkPiscine.checked;
+            piscineType.disabled = !active;
+            piscineNettoyage.disabled = !active;
+            piscineCouverte.disabled = !active;
+
+            piscineType.required = active;
+            piscineNettoyage.required = active;
+
+            if (!active) {
+                piscineType.value = "";
+                piscineNettoyage.value = "";
+                piscineCouverte.checked = false;
+            }
+        }
+
+        function majGarage() {
+            const active = checkGarage.checked;
+            garageHauteur.disabled = !active;
+            if (!active) {
+                garageHauteur.value = "";
+            }
+        }
+
+        checkPiscine.addEventListener("change", majPiscine);
+        checkGarage.addEventListener("change", majGarage);
+
+        majPiscine();
+        majGarage();
+    });
+</script>
 </body>
 </html>

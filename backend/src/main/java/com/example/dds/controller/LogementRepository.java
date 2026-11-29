@@ -34,4 +34,5 @@ public interface LogementRepository extends JpaRepository<Logement, Long> {
             
     List<Logement> findByProprietaire(Adherent proprietaire);
 
+
 }
