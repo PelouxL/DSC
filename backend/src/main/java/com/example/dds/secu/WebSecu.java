@@ -27,6 +27,7 @@ public class WebSecu {
                 .requestMatchers(
                     mvc.matcher("/"), 
                     mvc.matcher("/logement/**"),
+                    mvc.matcher("/activites/**"),
                     mvc.matcher("/formInscription"), 
                     mvc.matcher("/formConnexion"),
                     mvc.matcher("/meteo.js"),  

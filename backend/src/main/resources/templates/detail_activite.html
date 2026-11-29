@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Détails activité – AlloFraicheur</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-[#E3F0E1] font-sans text-slate-800">
+
+    <nav aria-label="Navigation principale"
+        class="sticky top-0 z-10 border-b border-emerald-100 bg-white/80 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3">
+            <a th:href="@{/}" class="flex items-center gap-2 text-xl font-bold text-emerald-700">
+                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white">❄</span>
+                AlloFraicheur
+            </a>
+            <ul class="flex flex-wrap items-center gap-1 text-sm font-medium text-slate-700">
+                <li><a th:href="@{/}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Accueil</a></li>
+                <li><a th:href="@{/info}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">À propos</a></li>
+                <li><a th:href="@{/logement}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Logements</a></li>
+                <li><a th:href="@{/activites}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Activités</a></li>
+                <li><a th:href="@{/creeLogement}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Ajouter un logement</a></li>
+                <li sec:authorize="!isAuthenticated()"><a th:href="@{/formConnexion}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se connecter</a></li>
+                <li sec:authorize="isAuthenticated()">
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se déconnecter</button>
+                    </form>
+                </li>
+                <li sec:authorize="!isAuthenticated()">
+                    <a th:href="@{/formInscription}" class="rounded-full bg-emerald-600 px-4 py-2 text-white transition hover:bg-emerald-700">Inscription</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-6xl px-4 py-8">
+
+        <a th:href="@{/activites}" class="text-sm font-medium text-emerald-700 hover:underline">← Toutes les activités</a>
+
+        <!-- Titre + catégorie + adresse -->
+        <div class="mt-4">
+            <h1 class="text-3xl font-bold text-slate-900" th:text="${activite.nom}">Nom</h1>
+            <p class="mt-1 text-slate-500">
+                <span th:if="${sport != null}">Sport</span>
+                <span th:if="${parc != null}">Parc</span>
+                <span th:if="${magasin != null}">Magasin</span>
+                <span th:if="${evenement != null}">Événement</span>
+            </p>
+            <p th:if="${activite.adresse != null}" class="mt-2 text-slate-600"
+                th:text="|${activite.adresse.numero} ${activite.adresse.voie}, ${activite.adresse.ville}|">Adresse</p>
+        </div>
+
+        <div class="mt-8 grid gap-8 lg:grid-cols-3">
+
+            <!-- ===== Colonne gauche ===== -->
+            <div class="space-y-8 lg:col-span-2">
+
+                <!-- Description -->
+                <section th:if="${activite.description != null}" class="rounded-2xl bg-white p-6 shadow-sm">
+                    <h2 class="mb-4 text-xl font-semibold text-slate-900">Description</h2>
+                    <p class="text-slate-700" th:text="${activite.description}">Description</p>
+                </section>
+
+                <!-- Communication -->
+                <section th:if="${activite.telephone != null or activite.horaires != null}"
+                    class="rounded-2xl bg-white p-6 shadow-sm">
+                    <h2 class="mb-4 text-xl font-semibold text-slate-900">Communication</h2>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div th:if="${activite.telephone != null}" class="rounded-xl border border-slate-200 p-5">
+                            <p class="mt-3 font-semibold"
+                                th:text="|Numéro de téléphone : ${activite.telephone}|"></p>
+                        </div>
+                        <div th:if="${activite.horaires != null}" class="rounded-xl border border-slate-200 p-5">
+                            <p class="mt-3 font-semibold" th:text="|Horaires : ${activite.horaires}|"></p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Parc : seulement les équipements présents -->
+                <section th:if="${parc != null and (parc.parcEnfant == true or parc.dispositifSportif == true
+                  or parc.animauxAutorises == true or parc.pointDEau == true)}"
+                    class="rounded-2xl bg-white p-6 shadow-sm">
+                    <h2 class="mb-4 text-xl font-semibold text-slate-900">Équipements</h2>
+                    <ul class="grid gap-4 sm:grid-cols-2">
+                        <li th:if="${parc.parcEnfant == true}" class="flex items-center gap-3">Aire de jeux enfants</li>
+                        <li th:if="${parc.dispositifSportif == true}" class="flex items-center gap-3">Équipements sportifs</li>
+                        <li th:if="${parc.animauxAutorises == true}" class="flex items-center gap-3">Animaux autorisés</li>
+                        <li th:if="${parc.pointDEau == true}" class="flex items-center gap-3">Point d'eau</li>
+                    </ul>
+                </section>
+
+                <!-- Magasin -->
+                <section th:if="${magasin != null}" class="rounded-2xl bg-white p-6 shadow-sm">
+                    <h2 class="mb-4 text-xl font-semibold text-slate-900">Informations</h2>
+                    <ul class="grid gap-3 sm:grid-cols-2 text-slate-700">
+                        <li th:if="${magasin.type != null}" th:text="|Type : ${magasin.type}|"></li>
+                    </ul>
+                </section>
+
+                <!-- Événement -->
+                <section th:if="${evenement != null}" class="rounded-2xl bg-white p-6 shadow-sm">
+                    <h2 class="mb-4 text-xl font-semibold text-slate-900">Informations</h2>
+                    <ul class="grid gap-3 sm:grid-cols-2 text-slate-700">
+                        <li th:if="${evenement.type != null}" th:text="|Type : ${evenement.type}|"></li>
+                        <li th:if="${evenement.dateDebut != null}"
+                            th:text="|Du ${#temporals.format(evenement.dateDebut, 'dd/MM/yyyy')} au ${#temporals.format(evenement.dateFin, 'dd/MM/yyyy')}|"></li>
+                    </ul>
+                </section>
+            </div>
+
+            <!-- Colonne droite : prix (événement) -->
+            <aside th:if="${evenement != null}">
+                <div class="sticky top-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+                    <p class="text-slate-600 whitespace-nowrap">
+                        <span class="text-3xl font-bold text-slate-900"
+                            th:text="|${evenement.prix ?: 0} €|">
+                            0 €
+                        </span>
+                        / personne
+                    </p>
+                </div>
+            </aside>
+        </div>
+    </main>
+</body>
+
+</html>
