@@ -30,7 +30,8 @@ CREATE TABLE logement (
     adresse_id INT NOT NULL,
     secteur_id INT NOT NULL,
     nom VARCHAR(255),
-    type VARCHAR(100),
+    description VARCHAR(500),
+    type ENUM('maison', 'appartement'),
     montant_par_nuit INT,
 
     -- Capacité et surfaces

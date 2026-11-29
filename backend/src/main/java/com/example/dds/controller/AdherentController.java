@@ -76,8 +76,8 @@ public class AdherentController {
 
         if (adherentRepo.existsByEmail(adherent.getEmail())) {
             model.addAttribute("error", "Cet email est déjà associé à un compte.");
-        return "inscription";
-    }
+            return "inscription";
+        }
 
         adherentService.setComputingDerivedPassword(adherent, adherent.getMdp());
 

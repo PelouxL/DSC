@@ -36,8 +36,10 @@
             Vérifiez, validez et complétez les informations du logement.
         </p>
 
+        <p th:if="${erreur != null}" th:text="${erreur}" style="color: red; font-weight: bold;"></p>
+
         <!-- Formulaire -->
-        <form action="." method="post">
+        <form th:action="@{/formLogement}" method="post">
 
             <div class="infos_logement">
                 <h2>Informations du logement</h2>
@@ -45,20 +47,18 @@
 
                     <!-- Nom du logement -->
                     <li>
-                        <label for="nom_logement">Nom&nbsp;:</label>
-                        <input type="text" id="nom_logement" name="nom_logement"
+                        <label for="nom">Nom&nbsp;:</label>
+                        <input type="text" id="nom" name="nom"
                             th:value="${(logement != null && logement['nom'] != null) ? logement['nom'] : ''}" required/>
                     </li>
 
                     <!-- Description -->
-                    <!--
                     <li>
                         <label for="description">Description&nbsp;:</label><br>
                         <textarea id="description" name="description" rows="5" cols="100" maxlength="500"
                             placeholder="Description du logement..."
                             th:text="${(logement != null && logement['description'] != null) ? logement['description'] : ''}"></textarea>
                     </li>
-                    -->
 
                     <!-- Adresse -->
                     <li>
@@ -89,8 +89,8 @@
 
                     <!-- Montant par nuit -->
                     <li>
-                        <label for="montant">Montant par nuit&nbsp;:</label>
-                        <input type="number" id="montant" name="montant"
+                        <label for="montantParNuit">Montant par nuit&nbsp;:</label>
+                        <input type="number" id="montantParNuit" name="montantParNuit"
                             th:value="${(logement != null && logement['montant_par_nuit'] != null) ? logement['montant_par_nuit'] : ''}" required/>
                     </li>
                 </ul>
@@ -102,8 +102,8 @@
                 <ul>
                     <!-- Type de logement -->
                     <li>
-                        <label for="type_logement">Type de logement&nbsp;:</label>
-                        <select id="type_logement" name="type_logement" required>
+                        <label for="type">Type de logement&nbsp;:</label>
+                        <select id="type" name="type" required>
                             <option value="" disabled th:selected="${logement == null || logement['type'] == null}">
                                 -- Choisissez un type --
                             </option>
@@ -120,22 +120,22 @@
 
                     <!-- Nombre d'etages -->
                     <li>
-                        <label for="etages">Nombre d'étages&nbsp;:</label>
-                        <input type="number" id="etages" name="etages"
+                        <label for="nbEtages">Nombre d'étages&nbsp;:</label>
+                        <input type="number" id="nbEtages" name="nbEtages"
                             th:value="${(logement != null && logement['nb_etages'] != null) ? logement['nb_etages'] : ''}" required/>
                     </li>
 
                     <!-- Surface habitable -->
                     <li>
-                        <label for="surfHab">Surface habitable&nbsp;:</label>
-                        <input type="number" id="surfHab" name="surfHab"
+                        <label for="surfaceHabitable">Surface habitable&nbsp;:</label>
+                        <input type="number" id="surfaceHabitable" name="surfaceHabitable"
                             th:value="${(logement != null && logement['surface_habitable'] != null) ? logement['surface_habitable'] : ''}" required/>
                     </li>
 
                     <!-- Surface totale -->
                     <li>
-                        <label for="surfTot">Surface totale&nbsp;:</label>
-                        <input type="number" id="surfTot" name="surfTot"
+                        <label for="surfaceTotale">Surface totale&nbsp;:</label>
+                        <input type="number" id="surfaceTotale" name="surfaceTotale"
                             th:value="${(logement != null && logement['surface_totale'] != null) ? logement['surface_totale'] : ''}"/>
                     </li>
 
@@ -143,19 +143,19 @@
                     <li>
                         Salle de bain et WC séparés&nbsp;:<br>
 
-                        <input type="radio" id="sdbwc_oui" name="sdbwc" value="oui"
+                        <input type="radio" id="sdbwc_oui" name="salleDeBainEtWcSepares" value="true"
                             th:checked="${logement != null && logement['salle_de_bain_et_WC_separes'] == true}" required/>
                         <label for="sdbwc_oui">Oui</label>
 
-                        <input type="radio" id="sdbwc_non" name="sdbwc" value="non"
+                        <input type="radio" id="sdbwc_non" name="salleDeBainEtWcSepares" value="false"
                             th:checked="${logement == null || logement['salle_de_bain_et_WC_separes'] != true}" />
                         <label for="sdbwc_non">Non</label>
                     </li>
 
                     <!-- Distance de la route -->
                     <li>
-                        <label for="distRoute">Distance de la route&nbsp;:</label>
-                        <input type="number" id="distRoute" name="distRoute"
+                        <label for="distanceRoute">Distance de la route&nbsp;:</label>
+                        <input type="number" id="distanceRoute" name="distanceRoute"
                             th:value="${(logement != null && logement['distance_route'] != null) ? logement['distance_route'] : ''}"/>
                     </li>
 
@@ -200,11 +200,11 @@
                     <li>
                         Animaux autorisés&nbsp;:<br>
 
-                        <input type="radio" id="animaux_oui" name="animaux" value="oui"
+                        <input type="radio" id="animaux_oui" name="animauxAutorises" value="true"
                             th:checked="${logement != null && logement['animaux_autorises'] == true}" required/>
                         <label for="animaux_oui">Oui</label>
 
-                        <input type="radio" id="animaux_non" name="animaux" value="non"
+                        <input type="radio" id="animaux_non" name="animauxAutorises" value="false"
                             th:checked="${logement == null || logement['animaux_autorises'] != true}" />
                         <label for="animaux_non">Non</label>
                     </li>
@@ -213,11 +213,11 @@
                     <li>
                         Aménagements pour personnes à mobilité réduite&nbsp;:<br>
 
-                        <input type="radio" id="amenagement_oui" name="amenagement" value="oui"
+                        <input type="radio" id="amenagement_oui" name="amenagementPersonneAMobiliteReduite" value="true"
                             th:checked="${logement != null && logement['aménagement_personne_a_mobilite_reduite'] == true}" required/>
                         <label for="amenagement_oui">Oui</label>
 
-                        <input type="radio" id="amenagement_non" name="amenagement" value="non"
+                        <input type="radio" id="amenagement_non" name="amenagementPersonneAMobiliteReduite" value="false"
                             th:checked="${logement == null || logement['aménagement_personne_a_mobilite_reduite'] != true}" />
                         <label for="amenagement_non">Non</label>
                     </li>
@@ -234,13 +234,13 @@
                         Couchages&nbsp;:<br>
                         <ul>
                             <li>
-                                <label for="simple">Simples&nbsp;:</label>
-                                <input type="number" id="simple" name="simple"
+                                <label for="nbLitSimple">Simples&nbsp;:</label>
+                                <input type="number" id="nbLitSimple" name="nbLitSimple"
                                     th:value="${(logement != null && logement['nb_lits_simples'] != null) ? logement['nb_lits_simples'] : ''}" required/>
                             </li>
                             <li>
-                                <label for="double">Doubles&nbsp;:</label>
-                                <input type="number" id="double" name="double"
+                                <label for="nbLitDouble">Doubles&nbsp;:</label>
+                                <input type="number" id="nbLitDouble" name="nbLitDouble"
                                     th:value="${(logement != null && logement['nb_lits_doubles'] != null) ? logement['nb_lits_doubles'] : ''}" required/>
                             </li>
                         </ul>
@@ -250,12 +250,12 @@
                     <li>
                         Piscine&nbsp;:<br>
 
-                        <input type="radio" id="piscine_oui" name="piscine" value="oui"
+                        <input type="radio" id="piscine_oui" name="piscine" value="true"
                             onclick="cacherDetails('detail_piscine', true)"
                             th:checked="${logement != null && logement['piscine'] != null && #lists.size(logement['piscine']) > 0 && logement['piscine'][0] == true}" required/>
                         <label for="piscine_oui">Oui</label>
 
-                        <input type="radio" id="piscine_non" name="piscine" value="non"
+                        <input type="radio" id="piscine_non" name="piscine" value="false"
                             onclick="cacherDetails('detail_piscine', false)"
                             th:checked="${logement == null || logement['piscine'] == null || #lists.size(logement['piscine']) == 0 || logement['piscine'][0] != true}" />
                         <label for="piscine_non">Non</label>
@@ -269,19 +269,19 @@
                                 <li>
                                     Couverte&nbsp;:<br>
 
-                                    <input type="radio" id="couverte_oui" name="couverte" value="oui" class="req-piscine"
+                                    <input type="radio" id="couverte_oui" name="piscineCouverte" value="true" class="req-piscine"
                                         th:checked="${logement != null && logement['piscine'] != null && #lists.size(logement['piscine']) > 1 && logement['piscine'][1] == true}"/>
                                     <label for="couverte_oui">Oui</label>
 
-                                    <input type="radio" id="couverte_non" name="couverte" value="non"
+                                    <input type="radio" id="couverte_non" name="piscineCouverte" value="false"
                                         th:checked="${logement == null || logement['piscine'] == null || #lists.size(logement['piscine']) <= 1 || logement['piscine'][1] != true}" />
                                     <label for="couverte_non">Non</label>
                                 </li>
 
                                 <!-- Type de piscine -->
                                 <li>
-                                    <label for="type_piscine">Type&nbsp;:</label>
-                                    <select id="type_piscine" name="type_piscine" class="req-piscine">
+                                    <label for="piscineType">Type&nbsp;:</label>
+                                    <select id="piscineType" name="piscineType" class="req-piscine">
                                         <option value="" disabled
                                                 th:selected="${logement == null || logement['piscine'] == null || #lists.size(logement['piscine']) <= 2 || logement['piscine'][2] == null}">
                                             -- Choisissez un type --
@@ -303,8 +303,8 @@
 
                                 <!-- Nettoyage -->
                                 <li>
-                                    <label for="nettoyage">Nettoyage&nbsp;:</label>
-                                    <select id="nettoyage" name="nettoyage" class="req-piscine">
+                                    <label for="piscineNettoyage">Nettoyage&nbsp;:</label>
+                                    <select id="piscineNettoyage" name="piscineNettoyage" class="req-piscine">
                                         <option value="" disabled
                                                 th:selected="${logement == null || logement['piscine'] == null || #lists.size(logement['piscine']) <= 3 || logement['piscine'][3] == null}">
                                             -- Choisissez un nettoyage --
@@ -389,11 +389,11 @@
                     <li>
                         Télévision&nbsp;:<br>
 
-                        <input type="radio" id="tele_oui" name="tele" value="oui"
+                        <input type="radio" id="tele_oui" name="television" value="true"
                             th:checked="${logement != null && logement['television'] == true}" required/>
                         <label for="tele_oui">Oui</label>
 
-                        <input type="radio" id="tele_non" name="tele" value="non"
+                        <input type="radio" id="tele_non" name="television" value="false"
                             th:checked="${logement == null || logement['television'] != true}" />
                         <label for="tele_non">Non</label>
                     </li>
@@ -402,11 +402,11 @@
                     <li>
                         Wi-Fi&nbsp;:<br>
 
-                        <input type="radio" id="wifi_oui" name="wifi" value="oui"
+                        <input type="radio" id="wifi_oui" name="wifi" value="true"
                             th:checked="${logement != null && logement['Wi-Fi'] == true}" required/>
                         <label for="wifi_oui">Oui</label>
 
-                        <input type="radio" id="wifi_non" name="wifi" value="non"
+                        <input type="radio" id="wifi_non" name="wifi" value="false"
                             th:checked="${logement == null || logement['Wi-Fi'] != true}" />
                         <label for="wifi_non">Non</label>
                     </li>
@@ -415,12 +415,12 @@
                     <li>
                         Garage&nbsp;:<br>
 
-                        <input type="radio" id="garage_oui" name="garage" value="oui"
+                        <input type="radio" id="garage_oui" name="garage" value="true"
                             onclick="cacherDetails('detail_garage', true)"
                             th:checked="${logement != null && logement['garage'] != null && #lists.size(logement['garage']) > 0 && logement['garage'][0] == true}" required/>
                         <label for="garage_oui">Oui</label>
 
-                        <input type="radio" id="garage_non" name="garage" value="non"
+                        <input type="radio" id="garage_non" name="garage" value="false"
                             onclick="cacherDetails('detail_garage', false)"
                             th:checked="${logement == null || logement['garage'] == null || #lists.size(logement['garage']) == 0 || logement['garage'][0] != true}" />
                         <label for="garage_non">Non</label>
@@ -429,8 +429,8 @@
                              th:style="${(logement != null && logement['garage'] != null && #lists.size(logement['garage']) > 0 && logement['garage'][0] == true) ? 'display: block;' : 'display: none;'}">
                             <ul>
                                 <li>
-                                    <label for="h_garage">Hauteur&nbsp;:</label>
-                                    <input type="number" step="0.01" id="h_garage" name="h_garage" 
+                                    <label for="garageHauteur">Hauteur&nbsp;:</label>
+                                    <input type="number" step="0.01" id="garageHauteur" name="garageHauteur" 
                                         th:value="${(logement != null && logement['garage'] != null && #lists.size(logement['garage']) > 1 && logement['garage'][1] != null) ? logement['garage'][1] : ''}"/>
                                 </li>
                             </ul>

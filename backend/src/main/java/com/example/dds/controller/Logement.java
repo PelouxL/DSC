@@ -26,9 +26,15 @@ public class Logement {
     @JoinColumn(name = "adresse_id")
     Adresse adresse;
 
-    Long secteurId;
+    Integer secteurId;
+
     String nom;
+
+    @Column(length = 500)
+    String description;
+
     String type;
+
     Integer montantParNuit;
 
     // --- Capacité et surfaces ---
@@ -39,7 +45,9 @@ public class Logement {
     Integer nbLitDouble;
 
     Integer nbEtages;
+
     Integer surfaceHabitable;
+
     Integer surfaceTotale;
 
     // --- Piscine ---
@@ -47,14 +55,20 @@ public class Logement {
     Boolean piscine;
 
     Boolean piscineCouverte;
-    String piscineType;        
+
+    String piscineType;   
+
     String piscineNettoyage;  
 
     // --- Équipements et confort ---
-    String climatisation;      
-    String chauffage;          
+    String climatisation;    
+
+    String chauffage;      
+
     Boolean salleDeBainEtWcSepares;
+
     Boolean television;
+
     Boolean wifi;
 
     // --- Garage ---
@@ -65,19 +79,43 @@ public class Logement {
 
     // --- Extérieur et accès ---
     Integer distanceRoute;
+
     Boolean balcon;
+
     String exposition;
+
     Boolean animauxAutorises;
+
     Boolean amenagementPersonneAMobiliteReduite;
 
     public Logement() {}
 
-    public Logement(Adherent proprietaire, Adresse adresse, Long secteurId, String type, Integer montantParNuit,
+    public Logement(Adherent proprietaire, Adresse adresse, Integer secteurId, String type, Integer montantParNuit,
                     Integer nbLitSimple, Integer nbLitDouble, Boolean garage, Boolean piscine,
                     String climatisation, String chauffage, Boolean balcon) {
         this.proprietaire = proprietaire;
         this.adresse = adresse;
         this.secteurId = secteurId;
+        this.type = type;
+        this.montantParNuit = montantParNuit;
+        this.nbLitSimple = nbLitSimple;
+        this.nbLitDouble = nbLitDouble;
+        this.garage = garage;
+        this.piscine = piscine;
+        this.climatisation = climatisation;
+        this.chauffage = chauffage;
+        this.balcon = balcon;
+    }
+
+    public Logement(Adherent proprietaire, Adresse adresse, Integer secteurId, 
+                    String nom, String description, String type, Integer montantParNuit,
+                    Integer nbLitSimple, Integer nbLitDouble, Boolean garage, Boolean piscine,
+                    String climatisation, String chauffage, Boolean balcon) {
+        this.proprietaire = proprietaire;
+        this.adresse = adresse;
+        this.secteurId = secteurId;
+        this.nom = nom;
+        this.description = description;
         this.type = type;
         this.montantParNuit = montantParNuit;
         this.nbLitSimple = nbLitSimple;
