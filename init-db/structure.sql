@@ -1,3 +1,5 @@
+SET NAMES utf8mb4;
+
 CREATE TABLE adresse (
     id INT AUTO_INCREMENT PRIMARY KEY,
     numero INT NOT NULL,
