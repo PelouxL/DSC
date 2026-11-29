@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>À propos – AlloFraicheur</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-[#E3F0E1] font-sans text-slate-800">
+
+    <nav aria-label="Navigation principale"
+        class="sticky top-0 z-10 border-b border-emerald-100 bg-white/80 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3">
+            <a th:href="@{/}" class="flex items-center gap-2 text-xl font-bold text-emerald-700">
+                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white">❄</span>
+                AlloFraicheur
+            </a>
+            <ul class="flex flex-wrap items-center gap-1 text-sm font-medium text-slate-700">
+                <li><a th:href="@{/}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Accueil</a></li>
+                <li><a th:href="@{/info}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">À propos</a></li>
+                <li><a th:href="@{/logement}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Logements</a></li>
+                <li><a th:href="@{/creeLogement}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Ajouter un logement</a></li>
+                <li sec:authorize="!isAuthenticated()"><a th:href="@{/formConnexion}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se connecter</a></li>
+                <li sec:authorize="isAuthenticated()">
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se déconnecter</button>
+                    </form>
+                </li>
+                <li sec:authorize="!isAuthenticated()">
+                    <a th:href="@{/formInscription}" class="rounded-full bg-emerald-600 px-4 py-2 text-white transition hover:bg-emerald-700">Inscription</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-6xl px-4 py-10">
+
+        <!-- En-tête -->
+        <header class="mb-12 text-center">
+            <span class="text-sm font-semibold uppercase tracking-widest text-emerald-700">
+                AlloFraicheur
+            </span>
+            <h1 class="mt-3 text-4xl font-bold text-emerald-800">
+                À propos de notre projet
+            </h1>
+            <p class="mx-auto mt-4 max-w-2xl text-lg text-slate-600">
+                Découvrez le projet Refuge climatique et les raisons qui nous ont conduits à choisir Boulogne-sur-Mer.
+            </p>
+        </header>
+
+        <!-- Introduction -->
+        <section class="mb-10 rounded-2xl bg-white p-8 shadow-sm">
+            <h2 class="mb-4 text-2xl font-bold text-emerald-800">
+                Le projet Refuge climatique
+            </h2>
+            <p class="leading-relaxed text-slate-600">
+                Ce projet consiste à créer un site de réservation de logement type AirBnb.
+                Cependant, plusieurs points nous différencient de celui-ci.<br>
+                En effet, au contraire d'Airbnb qui s'étend sur toute la planète, AlloFraicheur se concentre sur une ville
+                en particulier, Boulogne-sur-Mer.<br>
+                Ce choix est en lien avec l'autre thématique du projet : proposer des logements frais pour l'été.<br>
+                Boulogne-sur-Mer est une ville où, même lors des fortes chaleurs, la température reste vivable et en-dessous
+                d'une grande partie de la France.
+            </p>
+        </section>
+
+        <!-- Pourquoi Boulogne-sur-Mer ? -->
+        <section class="mb-10">
+            <div class="mb-5">
+                <h2 class="text-2xl font-bold text-emerald-800">
+                    Pourquoi Boulogne-sur-Mer ?
+                </h2>
+                <p class="mt-2 text-slate-600">
+                    Découvrez pourquoi cette ville a été choisie pour notre projet.
+                </p>
+            </div>
+
+            <div class="grid gap-6 md:grid-cols-2">
+                <div class="rounded-2xl bg-white p-6 shadow-sm">
+                    <h3 class="mb-3 text-lg font-semibold text-emerald-700">
+                        Une situation géographique particulière
+                    </h3>
+                    <p class="leading-relaxed text-slate-600">
+                        <!-- Présenter la localisation de la ville et ses particularités géographiques. -->
+                        À compléter.
+                    </p>
+                </div>
+
+                <div class="rounded-2xl bg-white p-6 shadow-sm">
+                    <h3 class="mb-3 text-lg font-semibold text-emerald-700">
+                        Un choix adapté au projet
+                    </h3>
+                    <p class="leading-relaxed text-slate-600">
+                        <!-- Expliquer le lien entre la ville et le concept de refuge climatique. -->
+                        À compléter.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Climat et environnement -->
+        <section class="mb-10 rounded-2xl bg-white p-8 shadow-sm">
+            <h2 class="mb-4 text-2xl font-bold text-emerald-800">
+                Le climat et l'environnement
+            </h2>
+
+            <p class="leading-relaxed text-slate-600">
+                <!-- Donner du contexte sans répéter les données déjà présentes sur la page d'accueil. -->
+                Présentation du climat local et de son intérêt dans le cadre du projet.
+            </p>
+
+            <a th:href="@{/}"
+               class="mt-5 inline-flex items-center gap-2 font-semibold text-emerald-700 transition hover:text-emerald-900">
+                Découvrir les informations climatiques sur notre page d'accueil
+                <span>→</span>
+            </a>
+        </section>
+
+        <!-- Site de la mairie -->
+        <section class="mb-10 rounded-2xl bg-white p-8 shadow-sm">
+            <h2 class="mb-4 text-2xl font-bold text-emerald-800">
+                Informations locales
+            </h2>
+
+            <p class="mb-5 leading-relaxed text-slate-600">
+                Pour en apprendre davantage sur Boulogne-sur-Mer, ses services,
+                ses actualités et ses initiatives, consultez le site officiel de la mairie.
+            </p>
+
+            <a href="https://www.ville-boulogne-sur-mer.fr/"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-6 py-3 font-semibold text-white transition hover:bg-emerald-700">
+                Site officiel de la mairie
+                <span>↗</span>
+            </a>
+        </section>
+
+        <!-- Découvrir la ville -->
+        <section class="rounded-2xl bg-emerald-800 p-8 text-white shadow-sm">
+            <h2 class="mb-4 text-2xl font-bold">
+                Découvrir Boulogne-sur-Mer
+            </h2>
+
+            <p class="mb-6 max-w-2xl leading-relaxed text-emerald-50">
+                Boulogne-sur-Mer possède de nombreux lieux à visiter et activités à découvrir.
+                Préparez votre séjour et explorez les possibilités offertes par la ville.
+            </p>
+
+            <a th:href="@{/decouvrir}"
+               class="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-semibold text-emerald-800 transition hover:bg-emerald-50">
+                Découvrir la ville
+                <span>→</span>
+            </a>
+        </section>
+
+    </main>
+
+</body>
+</html>
