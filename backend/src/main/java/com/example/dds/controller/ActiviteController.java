@@ -29,7 +29,7 @@ public class ActiviteController {
         if (pageNum < 1) {
             return "redirect:/activites";
         }
-        int pageSize = 10;
+        int pageSize = 20;
         Pageable pageable = PageRequest.of(pageNum - 1, pageSize, Sort.by("id"));
         Page<Activite> page = activiteRepo.findAll(pageable);
 

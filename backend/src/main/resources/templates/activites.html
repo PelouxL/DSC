@@ -151,20 +151,30 @@
         <!-- ===== Pagination ===== -->
         <nav th:if="${totalPages > 1}" aria-label="Pagination"
             class="mt-10 flex flex-wrap items-center justify-center gap-2 text-sm font-medium">
+            <a th:if="${currentPage > 1}" th:href="@{/activites/page/1}"
+    class="rounded-full bg-white px-4 py-2 shadow-sm transition hover:bg-emerald-50 hover:text-emerald-700">Début</a>
             <a th:if="${currentPage > 1}" th:href="@{/activites/page/{p}(p=${currentPage - 1})}"
                 class="rounded-full bg-white px-4 py-2 shadow-sm transition hover:bg-emerald-50 hover:text-emerald-700">←
                 Précédent</a>
 
-            <th:block th:each="i : ${#numbers.sequence(1, totalPages)}">
-                <a th:if="${i != currentPage}" th:href="@{/activites/page/{p}(p=${i})}" th:text="${i}"
-                    class="rounded-full bg-white px-4 py-2 shadow-sm transition hover:bg-emerald-50 hover:text-emerald-700">1</a>
-                <span th:if="${i == currentPage}" th:text="${i}"
-                    class="rounded-full bg-emerald-600 px-4 py-2 text-white shadow-sm">1</span>
-            </th:block>
+            <th:block th:with="debut=${currentPage - 1 < 1 ? 1 : (currentPage - 1 > totalPages - 5 ? totalPages - 5 : currentPage - 1)},
+                   fin=${debut + 2}">
+    <th:block th:each="i : ${#numbers.sequence(1, totalPages)}"
+        th:with="visible=${totalPages <= 7 or (i >= debut and i <= fin) or i > totalPages - 3 or (i == fin + 1 and i == totalPages - 3)},
+                 precedentVisible=${totalPages <= 7 or (i - 1 >= debut and i - 1 <= fin) or i - 1 > totalPages - 3}">
+        <a th:if="${visible and i != currentPage}" th:href="@{/activites/page/{p}(p=${i})}" th:text="${i}"
+            class="rounded-full bg-white px-4 py-2 shadow-sm transition hover:bg-emerald-50 hover:text-emerald-700">1</a>
+        <span th:if="${i == currentPage}" th:text="${i}"
+            class="rounded-full bg-emerald-600 px-4 py-2 text-white shadow-sm">1</span>
+        <span th:if="${!visible and precedentVisible}" class="px-2 text-slate-500">…</span>
+    </th:block>
+</th:block>
 
             <a th:if="${currentPage < totalPages}" th:href="@{/activites/page/{p}(p=${currentPage + 1})}"
                 class="rounded-full bg-white px-4 py-2 shadow-sm transition hover:bg-emerald-50 hover:text-emerald-700">Suivant
                 →</a>
+                <a th:if="${currentPage < totalPages}" th:href="@{/activites/page/{p}(p=${totalPages})}"
+    class="rounded-full bg-white px-4 py-2 shadow-sm transition hover:bg-emerald-50 hover:text-emerald-700">Dernière</a>
         </nav>
     </main>
 </body>
