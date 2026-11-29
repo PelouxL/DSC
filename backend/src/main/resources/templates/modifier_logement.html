@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier le logement – AlloFraicheur</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-[#E3F0E1] font-sans text-slate-800">
+
+    <nav aria-label="Navigation principale"
+        class="sticky top-0 z-10 border-b border-emerald-100 bg-white/80 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3">
+            <a th:href="@{/}" class="flex items-center gap-2 text-xl font-bold text-emerald-700">
+                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white">❄</span>
+                AlloFraicheur
+            </a>
+            <ul class="flex flex-wrap items-center gap-1 text-sm font-medium text-slate-700">
+                <li><a th:href="@{/}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Accueil</a></li>
+                <li><a th:href="@{/profil}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Profil</a></li>
+                <li><a th:href="@{/logement}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Logements</a></li>
+                <li><a th:href="@{/creeLogement}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Ajouter un logement</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-4xl px-4 py-10">
+        <a th:href="@{/logement/{id}(id=${logement.id})}" class="text-sm font-medium text-emerald-700 hover:underline">
+            ← Retour aux détails du logement
+        </a>
+
+        <h1 class="mt-4 mb-8 text-3xl font-extrabold text-emerald-800">
+            Modifier le logement
+        </h1>
+
+        <form th:action="@{/logement/{id}/modifier(id=${logement.id})}" th:object="${logement}" method="post"
+              class="space-y-8 rounded-3xl bg-white p-6 shadow-sm sm:p-8">
+
+            <!-- Informations principales -->
+            <section class="space-y-4">
+                <h2 class="text-lg font-bold text-emerald-800">Informations générales</h2>
+                <div class="grid gap-4 sm:grid-cols-3">
+                    <div>
+                        <label for="nom" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Nom du logement</label>
+                        <input type="text" id="nom" th:field="*{nom}" required
+                               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                    </div>
+
+                    <div>
+                        <label for="type" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Type</label>
+                        <input type="text" id="type" th:field="*{type}" placeholder="Appartement, Maison..." required
+                               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                    </div>
+
+                    <div>
+                        <label for="montantParNuit" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Prix par nuit (€)</label>
+                        <input type="number" id="montantParNuit" th:field="*{montantParNuit}" min="0" required
+                               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="description" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Description</label>
+                    <textarea id="description" th:field="*{description}" rows="3" maxlength="500"
+                              class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"></textarea>
+                </div>
+            </section>
+
+            <!-- Adresse -->
+            <section class="space-y-4 border-t border-slate-100 pt-6">
+                <h2 class="text-lg font-bold text-emerald-800">Adresse</h2>
+                <div class="grid gap-4 sm:grid-cols-4">
+                    <div>
+                        <label for="numVoie" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Numéro</label>
+                        <input type="number" id="numVoie" name="numVoie" th:value="${logement.adresse?.numero}" required
+                               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label for="voie" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Voie</label>
+                        <input type="text" id="voie" name="voie" th:value="${logement.adresse?.voie}" required
+                               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                    </div>
+                    <div>
+                        <label for="codePostal" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Code postal</label>
+                        <input type="text" id="codePostal" name="codePostal" th:value="${logement.adresse?.codePostal}" required
+                               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label for="ville" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Ville</label>
+                        <input type="text" id="ville" name="ville" th:value="${logement.adresse?.ville}" required
+                               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Capacité et surfaces -->
+            <section class="space-y-4 border-t border-slate-100 pt-6">
+                <h2 class="text-lg font-bold text-emerald-800">Capacité et surfaces</h2>
+                <div class="grid gap-4 sm:grid-cols-3">
+                    <div>
+                        <label for="nbLitSimple" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Lits simples</label>
+                        <input type="number" id="nbLitSimple" th:field="*{nbLitSimple}" min="0"
+                               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                    </div>
+                    <div>
+                        <label for="nbLitDouble" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Lits doubles</label>
+                        <input type="number" id="nbLitDouble" th:field="*{nbLitDouble}" min="0"
+                               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                    </div>
+                    <div>
+                        <label for="nbEtages" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Nombre d'étages</label>
+                        <input type="number" id="nbEtages" th:field="*{nbEtages}" min="0"
+                               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                    </div>
+                    <div>
+                        <label for="surfaceHabitable" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Surface habitable (m²)</label>
+                        <input type="number" id="surfaceHabitable" th:field="*{surfaceHabitable}" min="0"
+                               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                    </div>
+                    <div>
+                        <label for="surfaceTotale" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Surface totale (m²)</label>
+                        <input type="number" id="surfaceTotale" th:field="*{surfaceTotale}" min="0"
+                               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                    </div>
+                    <div>
+                        <label for="distanceRoute" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Distance route (m)</label>
+                        <input type="number" id="distanceRoute" th:field="*{distanceRoute}" min="0"
+                               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Confort thermique & Piscine -->
+            <section class="space-y-4 border-t border-slate-100 pt-6">
+                <h2 class="text-lg font-bold text-emerald-800">Confort, fraîcheur et extérieur</h2>
+                <div class="grid gap-4 sm:grid-cols-3">
+                    <div>
+                        <label for="climatisation" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Climatisation</label>
+                        <select id="climatisation" th:field="*{climatisation}"
+                                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                            <option value="">Aucune</option>
+                            <option value="fixe">Fixe</option>
+                            <option value="mobile">Mobile</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="chauffage" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Chauffage</label>
+                        <select id="chauffage" th:field="*{chauffage}"
+                                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                            <option value="">Non renseigné</option>
+                            <option value="electrique">Électrique</option>
+                            <option value="gaz">Gaz</option>
+                            <option value="fioul">Fioul</option>
+                            <option value="pompe a chaleur">Pompe à chaleur</option>
+                            <option value="bois">Bois</option>
+                            <option value="collectif">Collectif</option>
+                            <option value="geothermie">Géothermie</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="exposition" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Exposition</label>
+                        <input type="text" id="exposition" th:field="*{exposition}" placeholder="Sud, Nord-Ouest..."
+                               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                    </div>
+
+                    <div>
+                        <label for="piscineType" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Type de piscine</label>
+                        <select id="piscineType" th:field="*{piscineType}"
+                                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                            <option value="">Non renseigné</option>
+                            <option value="creusee">Creusée</option>
+                            <option value="semi-enteree">Semi-enterrée</option>
+                            <option value="gonflable">Gonflable</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="piscineNettoyage" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Nettoyage piscine</label>
+                        <select id="piscineNettoyage" th:field="*{piscineNettoyage}"
+                                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                            <option value="">Non renseigné</option>
+                            <option value="chlore">Chlore</option>
+                            <option value="brome">Brome</option>
+                            <option value="sel">Sel</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="garageHauteur" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Hauteur garage (cm)</label>
+                        <input type="number" id="garageHauteur" th:field="*{garageHauteur}" min="0"
+                               class="w-full rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                    </div>
+                </div>
+
+                <!-- Équipements booléens -->
+                <div class="grid gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-3 text-sm">
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" th:field="*{piscine}" class="h-4 w-4 rounded text-emerald-600">
+                        Piscine
+                    </label>
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" th:field="*{piscineCouverte}" class="h-4 w-4 rounded text-emerald-600">
+                        Piscine couverte
+                    </label>
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" th:field="*{garage}" class="h-4 w-4 rounded text-emerald-600">
+                        Garage
+                    </label>
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" th:field="*{balcon}" class="h-4 w-4 rounded text-emerald-600">
+                        Balcon
+                    </label>
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" th:field="*{wifi}" class="h-4 w-4 rounded text-emerald-600">
+                        Wifi
+                    </label>
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" th:field="*{television}" class="h-4 w-4 rounded text-emerald-600">
+                        Télévision
+                    </label>
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" th:field="*{salleDeBainEtWcSepares}" class="h-4 w-4 rounded text-emerald-600">
+                        Salle de bain et WC séparés
+                    </label>
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" th:field="*{animauxAutorises}" class="h-4 w-4 rounded text-emerald-600">
+                        Animaux autorisés
+                    </label>
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" th:field="*{amenagementPersonneAMobiliteReduite}" class="h-4 w-4 rounded text-emerald-600">
+                        Accessible PMR
+                    </label>
+                </div>
+            </section>
+
+            <!-- Boutons -->
+            <div class="flex flex-wrap justify-end gap-3 border-t border-slate-100 pt-6">
+                <a th:href="@{/logement/{id}(id=${logement.id})}"
+                   class="rounded-full border border-slate-300 px-6 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
+                    Annuler
+                </a>
+                <button type="submit"
+                        class="rounded-full bg-emerald-600 px-8 py-2.5 text-sm font-semibold text-white shadow transition hover:bg-emerald-700">
+                    Enregistrer les modifications
+                </button>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

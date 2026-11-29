@@ -21,7 +21,8 @@ import org.springframework.ui.Model;
 import org.springframework.security.core.Authentication;
 import org.springframework.data.domain.Page;
 
-
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller 
 public class LogementController {
@@ -121,19 +122,166 @@ public class LogementController {
         return "logement";
     }
 */
+
+
     @GetMapping("/logement/{id}")
-    public String afficheCarte(@PathVariable long id, Model m) {
+    public String afficheCarte(@PathVariable long id, Authentication authentication, Model m) {
         Optional<Logement> opt = repo.findById(id);
         if (opt.isEmpty()) {
-            // we have an old url to a deleted card
             return "redirect:/logement?error=Logement introuvable";
         } else {
             Logement l = opt.get();
             m.addAttribute("logement", l);
+            m.addAttribute("estProprietaire", estProprietaire(l, authentication));
             return "detail_logement";
         }
     }
 
+    /* --------------- MODIFIER UN LOGEMENT --------------------- */
+    @GetMapping("/logement/{id}/modifier")
+    public String afficherModification(@PathVariable long id, Authentication authentication, Model model) {
+        Optional<Logement> opt = repo.findById(id);
+        if (opt.isEmpty()) {
+            return "redirect:/logement";
+        }
+
+        Logement logement = opt.get();
+        if (!estProprietaire(logement, authentication)) {
+            return "redirect:/logement/" + id;
+        }
+
+        model.addAttribute("logement", logement);
+        return "modifier_logement";
+    }
+
+    @PostMapping("/logement/{id}/modifier")
+    public String enregistrerModification(
+            @PathVariable long id,
+            @ModelAttribute Logement formLogement,
+            @RequestParam(required = false) Integer numVoie,
+            @RequestParam(required = false) String voie,
+            @RequestParam(required = false) String codePostal,
+            @RequestParam(required = false) String ville,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+
+        Optional<Logement> opt = repo.findById(id);
+        if (opt.isEmpty()) {
+            return "redirect:/logement";
+        }
+
+        Logement existant = opt.get();
+        if (!estProprietaire(existant, authentication)) {
+            return "redirect:/logement/" + id;
+        }
+
+        // Informations générales
+        existant.setNom(nettoyerTexte(formLogement.getNom()));
+        existant.setType(nettoyerTexte(formLogement.getType()));
+        existant.setDescription(nettoyerTexte(formLogement.getDescription()));
+        existant.setMontantParNuit(formLogement.getMontantParNuit());
+
+        // Capacité et surfaces
+        existant.setNbLitSimple(formLogement.getNbLitSimple());
+        existant.setNbLitDouble(formLogement.getNbLitDouble());
+        existant.setNbEtages(formLogement.getNbEtages());
+        existant.setSurfaceHabitable(formLogement.getSurfaceHabitable());
+        existant.setSurfaceTotale(formLogement.getSurfaceTotale());
+
+        // Piscine (null si absente pour respecter les ENUM SQL)
+        boolean aPiscine = Boolean.TRUE.equals(formLogement.getPiscine());
+        existant.setPiscine(aPiscine);
+        existant.setPiscineCouverte(aPiscine ? Boolean.TRUE.equals(formLogement.getPiscineCouverte()) : null);
+        existant.setPiscineType(aPiscine ? nettoyerTexte(formLogement.getPiscineType()) : null);
+        existant.setPiscineNettoyage(aPiscine ? nettoyerTexte(formLogement.getPiscineNettoyage()) : null);
+
+        // Équipements et confort (chaînes vides converties en null pour les ENUM SQL)
+        existant.setClimatisation(nettoyerTexte(formLogement.getClimatisation()));
+        existant.setChauffage(nettoyerTexte(formLogement.getChauffage()));
+        existant.setSalleDeBainEtWcSepares(Boolean.TRUE.equals(formLogement.getSalleDeBainEtWcSepares()));
+        existant.setTelevision(Boolean.TRUE.equals(formLogement.getTelevision()));
+        existant.setWifi(Boolean.TRUE.equals(formLogement.getWifi()));
+
+        // Garage
+        boolean aGarage = Boolean.TRUE.equals(formLogement.getGarage());
+        existant.setGarage(aGarage);
+        existant.setGarageHauteur(aGarage ? formLogement.getGarageHauteur() : null);
+
+        // Extérieur et accès
+        existant.setDistanceRoute(formLogement.getDistanceRoute());
+        existant.setBalcon(Boolean.TRUE.equals(formLogement.getBalcon()));
+        existant.setExposition(nettoyerTexte(formLogement.getExposition()));
+        existant.setAnimauxAutorises(Boolean.TRUE.equals(formLogement.getAnimauxAutorises()));
+        existant.setAmenagementPersonneAMobiliteReduite(
+                Boolean.TRUE.equals(formLogement.getAmenagementPersonneAMobiliteReduite()));
+
+        // Mise à jour de l'adresse
+        if (voie != null && !voie.isBlank() && codePostal != null && !codePostal.isBlank() && ville != null && !ville.isBlank()) {
+            Integer numeroFinal = numVoie != null ? numVoie : 0;
+            String voieFinale = voie.trim();
+            String cpFinal = codePostal.trim();
+            String villeFinale = ville.trim();
+
+            Adresse adresse = adresseRepo
+                    .findByNumeroAndVoieIgnoreCaseAndCodePostalAndVilleIgnoreCase(
+                            numeroFinal, voieFinale, cpFinal, villeFinale)
+                    .orElseGet(() -> {
+                        Adresse nouvelle = new Adresse();
+                        nouvelle.setNumero(numeroFinal);
+                        nouvelle.setVoie(voieFinale);
+                        nouvelle.setCodePostal(cpFinal);
+                        nouvelle.setVille(villeFinale);
+                        return nouvelle;
+                    });
+            existant.setAdresse(adresse);
+        }
+
+        repo.save(existant);
+        redirectAttributes.addFlashAttribute("success", "Les informations du logement ont été mises à jour.");
+        return "redirect:/logement/" + id;
+    }
+
+    @PostMapping("/logement/{id}/supprimer")
+    public String supprimerLogement(
+            @PathVariable long id,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+
+        Optional<Logement> opt = repo.findById(id);
+        if (opt.isEmpty()) {
+            return "redirect:/logement";
+        }
+
+        Logement logement = opt.get();
+        if (!estProprietaire(logement, authentication)) {
+            return "redirect:/logement/" + id;
+        }
+
+        try {
+            repo.delete(logement);
+            redirectAttributes.addFlashAttribute("success", "Le logement a bien été supprimé.");
+            return "redirect:/profil";
+        } catch (DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("erreur",
+                    "Impossible de supprimer ce logement car des réservations y sont associées.");
+            return "redirect:/logement/" + id;
+        }
+    }
+
+    private boolean estProprietaire(Logement logement, Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()
+                || "anonymousUser".equals(authentication.getPrincipal())) {
+            return false;
+        }
+        return logement.getProprietaire() != null
+                && logement.getProprietaire().getEmail().equals(authentication.getName());
+    }
+
+    private String nettoyerTexte(String valeur) {
+        return (valeur == null || valeur.isBlank()) ? null : valeur.trim();
+    }
+
+    /* --------------------------------------------------------------------- */
     @PostMapping("/formLogement")
     public String enregistrerLogement(
             @ModelAttribute Logement logement,
