@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -35,15 +35,23 @@
         </div>
     </nav>
 
-    <main class="mx-auto max-w-6xl px-4">
+    <main class="mx-auto max-w-6xl px-4" vocab="https://schema.org/" typeof="WebPage">
+
+        <meta property="name" content="AlloFraicheur - Accueil"/>
+
+        <div property="about" typeof="City">
+            <meta property="name" content="Boulogne-sur-Mer"/>
+        </div>
+
         <!-- Hero -->
         <section class="py-16 text-center sm:py-24">
-            <h1 th:text="${titre}" class="text-4xl font-extrabold tracking-tight text-emerald-800 sm:text-6xl">Titre par défaut</h1>
-            <p class="mx-auto mt-4 max-w-xl text-lg text-slate-600">
+            <h1 th:text="${titre}" property="headline" class="text-4xl font-extrabold tracking-tight text-emerald-800 sm:text-6xl">
+                Titre par défaut
+            </h1>
+            <p property="description" class="mx-auto mt-4 max-w-xl text-lg text-slate-600">
                 Trouvez un logement frais et agréable pour votre prochain séjour.
             </p>
         </section>
-
 
         <!-- Barre de recherche et filtres -->
         <form th:action="@{/logement}" method="GET"
