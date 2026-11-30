@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head>
     <meta charset="utf-8">
@@ -37,42 +37,54 @@
         </div>
     </nav>
 
-    <main class="mx-auto max-w-6xl px-4 py-8">
+    
+    <!-- Obligé de dupliquer 4 mains sinon le validateur valide pas...
+         <main vocab="https://schema.org/"
+               th:attr="typeof=${sport != null ? 'https://schema.org/SportsActivityLocation' : (parc != null ? 'https://schema.org/Park' : (magasin != null ? 'https://schema.org/Store' : 'https://schema.org/Event'))}"
+               class="mx-auto max-w-6xl px-4 py-8">
+    -->
+
+    <!-- Sport -->
+    <main vocab="https://schema.org/"
+          typeof="https://schema.org/SportsActivityLocation"
+          th:if="${sport != null}"
+          class="mx-auto max-w-6xl px-4 py-8">
+
+        <meta property="url" th:content="@{/activites/{id}(id=${activite.id})}"/>
 
         <a th:href="@{/activites}" class="text-sm font-medium text-emerald-700 hover:underline">← Toutes les activités</a>
 
-        <!-- Titre + catégorie + adresse -->
         <div class="mt-4">
-            <h1 class="text-3xl font-bold text-slate-900" th:text="${activite.nom}">Nom</h1>
-            <p class="mt-1 text-slate-500">
-                <span th:if="${sport != null}">Sport</span>
-                <span th:if="${parc != null}">Parc</span>
-                <span th:if="${magasin != null}">Magasin</span>
-                <span th:if="${evenement != null}">Événement</span>
-            </p>
-            <p th:if="${activite.adresse != null}" class="mt-2 text-slate-600"
-                th:text="|${activite.adresse.numero} ${activite.adresse.voie}, ${activite.adresse.ville}|">Adresse</p>
+            <h1 property="name" class="text-3xl font-bold text-slate-900" th:text="${activite.nom}">Nom</h1>
+
+            <p class="mt-1 text-slate-500">Sport</p>
+
+            <div th:if="${activite.adresse != null}"
+                 property="address" typeof="https://schema.org/PostalAddress"
+                 class="mt-2 text-slate-600">
+
+                <span property="streetAddress" th:text="|${activite.adresse.numero} ${activite.adresse.voie}|">Adresse</span>,
+
+                <span property="addressLocality" th:text="${activite.adresse.ville}">Ville</span>
+
+                <meta property="postalCode" th:content="${activite.adresse.codePostal}"/>
+                <meta property="addressCountry" content="FR"/>
+            </div>
         </div>
 
         <div class="mt-8 grid gap-8 lg:grid-cols-3">
-
-            <!-- ===== Colonne gauche ===== -->
             <div class="space-y-8 lg:col-span-2">
 
-                <!-- Description -->
                 <section th:if="${activite.description != null}" class="rounded-2xl bg-white p-6 shadow-sm">
                     <h2 class="mb-4 text-xl font-semibold text-slate-900">Description</h2>
-                    <p class="text-slate-700" th:text="${activite.description}">Description</p>
+                    <p property="description" class="text-slate-700" th:text="${activite.description}">Description</p>
                 </section>
 
-                <!-- Communication -->
-                <section th:if="${activite.telephone != null or activite.horaires != null}"
-                    class="rounded-2xl bg-white p-6 shadow-sm">
+                <section th:if="${activite.telephone != null or activite.horaires != null}" class="rounded-2xl bg-white p-6 shadow-sm">
                     <h2 class="mb-4 text-xl font-semibold text-slate-900">Communication</h2>
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div th:if="${activite.telephone != null}" class="rounded-xl border border-slate-200 p-5">
-                            <p class="mt-3 font-semibold"
-                                th:text="|Numéro de téléphone : ${activite.telephone}|"></p>
+                            <p property="telephone" class="mt-3 font-semibold" th:text="|Numéro de téléphone : ${activite.telephone}|"></p>
                         </div>
                         <div th:if="${activite.horaires != null}" class="rounded-xl border border-slate-200 p-5">
                             <p class="mt-3 font-semibold" th:text="|Horaires : ${activite.horaires}|"></p>
@@ -80,52 +92,215 @@
                     </div>
                 </section>
 
-                <!-- Parc : seulement les équipements présents -->
-                <section th:if="${parc != null and (parc.parcEnfant == true or parc.dispositifSportif == true
-                  or parc.animauxAutorises == true or parc.pointDEau == true)}"
-                    class="rounded-2xl bg-white p-6 shadow-sm">
+            </div>
+        </div>
+    </main>
+
+    <!-- Parc -->
+    <main vocab="https://schema.org/"
+          typeof="https://schema.org/Park"
+          th:if="${parc != null}"
+          class="mx-auto max-w-6xl px-4 py-8">
+
+        <meta property="url" th:content="@{/activites/{id}(id=${activite.id})}"/>
+
+        <a th:href="@{/activites}" class="text-sm font-medium text-emerald-700 hover:underline">← Toutes les activités</a>
+
+        <div class="mt-4">
+            <h1 property="name" class="text-3xl font-bold text-slate-900" th:text="${activite.nom}">Nom</h1>
+
+            <p class="mt-1 text-slate-500">Parc</p>
+
+            <div th:if="${activite.adresse != null}"
+                 property="address" typeof="https://schema.org/PostalAddress"
+                 class="mt-2 text-slate-600">
+
+                <span property="streetAddress" th:text="|${activite.adresse.numero} ${activite.adresse.voie}|">Adresse</span>,
+
+                <span property="addressLocality" th:text="${activite.adresse.ville}">Ville</span>
+
+                <meta property="postalCode" th:content="${activite.adresse.codePostal}"/>
+                <meta property="addressCountry" content="FR"/>
+            </div>
+        </div>
+
+        <div class="mt-8 grid gap-8 lg:grid-cols-3">
+            <div class="space-y-8 lg:col-span-2">
+
+                <section th:if="${activite.description != null}" class="rounded-2xl bg-white p-6 shadow-sm">
+                    <h2 class="mb-4 text-xl font-semibold text-slate-900">Description</h2>
+                    <p property="description" class="text-slate-700" th:text="${activite.description}">Description</p>
+                </section>
+
+                <section th:if="${activite.telephone != null or activite.horaires != null}" class="rounded-2xl bg-white p-6 shadow-sm">
+                    <h2 class="mb-4 text-xl font-semibold text-slate-900">Communication</h2>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div th:if="${activite.telephone != null}" class="rounded-xl border border-slate-200 p-5">
+                            <p property="telephone" class="mt-3 font-semibold" th:text="|Numéro de téléphone : ${activite.telephone}|"></p>
+                        </div>
+                        <div th:if="${activite.horaires != null}" class="rounded-xl border border-slate-200 p-5">
+                            <p class="mt-3 font-semibold" th:text="|Horaires : ${activite.horaires}|"></p>
+                        </div>
+                    </div>
+                </section>
+
+                <section th:if="${parc.parcEnfant == true or parc.dispositifSportif == true or parc.animauxAutorises == true or parc.pointDEau == true}"
+                         class="rounded-2xl bg-white p-6 shadow-sm">
                     <h2 class="mb-4 text-xl font-semibold text-slate-900">Équipements</h2>
                     <ul class="grid gap-4 sm:grid-cols-2">
-                        <li th:if="${parc.parcEnfant == true}" class="flex items-center gap-3">Aire de jeux enfants</li>
-                        <li th:if="${parc.dispositifSportif == true}" class="flex items-center gap-3">Équipements sportifs</li>
-                        <li th:if="${parc.animauxAutorises == true}" class="flex items-center gap-3">Animaux autorisés</li>
-                        <li th:if="${parc.pointDEau == true}" class="flex items-center gap-3">Point d'eau</li>
+                        <li th:if="${parc.parcEnfant == true}">Aire de jeux enfants</li>
+                        <li th:if="${parc.dispositifSportif == true}">Équipements sportifs</li>
+                        <li th:if="${parc.animauxAutorises == true}">Animaux autorisés</li>
+                        <li th:if="${parc.pointDEau == true}">Point d'eau</li>
                     </ul>
                 </section>
 
-                <!-- Magasin -->
-                <section th:if="${magasin != null}" class="rounded-2xl bg-white p-6 shadow-sm">
+            </div>
+        </div>
+    </main>
+
+    <!-- Magasin -->
+    <main vocab="https://schema.org/"
+          typeof="https://schema.org/Store"
+          th:if="${magasin != null}"
+          class="mx-auto max-w-6xl px-4 py-8">
+
+        <meta property="url" th:content="@{/activites/{id}(id=${activite.id})}"/>
+
+        <a th:href="@{/activites}" class="text-sm font-medium text-emerald-700 hover:underline">← Toutes les activités</a>
+
+        <div class="mt-4">
+            <h1 property="name" class="text-3xl font-bold text-slate-900" th:text="${activite.nom}">Nom</h1>
+
+            <p class="mt-1 text-slate-500">Magasin</p>
+
+            <div th:if="${activite.adresse != null}"
+                property="address" typeof="https://schema.org/PostalAddress"
+                class="mt-2 text-slate-600">
+
+                <span property="streetAddress" th:text="|${activite.adresse.numero} ${activite.adresse.voie}|">Adresse</span>,
+
+                <span property="addressLocality" th:text="${activite.adresse.ville}">Ville</span>
+
+                <meta property="postalCode" th:content="${activite.adresse.codePostal}"/>
+                <meta property="addressCountry" content="FR"/>
+            </div>
+        </div>
+
+        <div class="mt-8 grid gap-8 lg:grid-cols-3">
+            <div class="space-y-8 lg:col-span-2">
+
+                <section th:if="${activite.description != null}" class="rounded-2xl bg-white p-6 shadow-sm">
+                    <h2 class="mb-4 text-xl font-semibold text-slate-900">Description</h2>
+                    <p property="description" class="text-slate-700" th:text="${activite.description}">Description</p>
+                </section>
+
+                <section th:if="${activite.telephone != null or activite.horaires != null}" class="rounded-2xl bg-white p-6 shadow-sm">
+                    <h2 class="mb-4 text-xl font-semibold text-slate-900">Communication</h2>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div th:if="${activite.telephone != null}" class="rounded-xl border border-slate-200 p-5">
+                            <p property="telephone" class="mt-3 font-semibold" th:text="|Numéro de téléphone : ${activite.telephone}|"></p>
+                        </div>
+                        <div th:if="${activite.horaires != null}" class="rounded-xl border border-slate-200 p-5">
+                            <p class="mt-3 font-semibold" th:text="|Horaires : ${activite.horaires}|"></p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="rounded-2xl bg-white p-6 shadow-sm">
                     <h2 class="mb-4 text-xl font-semibold text-slate-900">Informations</h2>
                     <ul class="grid gap-3 sm:grid-cols-2 text-slate-700">
                         <li th:if="${magasin.type != null}" th:text="|Type : ${magasin.type}|"></li>
                     </ul>
                 </section>
 
-                <!-- Événement -->
-                <section th:if="${evenement != null}" class="rounded-2xl bg-white p-6 shadow-sm">
+            </div>
+        </div>
+    </main>
+
+    <!-- Événement -->
+    <main vocab="https://schema.org/"
+          typeof="https://schema.org/Event"
+          th:if="${evenement != null}"
+          class="mx-auto max-w-6xl px-4 py-8">
+
+        <meta property="url" th:content="@{/activites/{id}(id=${activite.id})}"/>
+
+        <a th:href="@{/activites}" class="text-sm font-medium text-emerald-700 hover:underline">← Toutes les activités</a>
+
+        <div class="mt-4">
+            <h1 property="name" class="text-3xl font-bold text-slate-900" th:text="${activite.nom}">Nom</h1>
+
+            <p class="mt-1 text-slate-500">Événement</p>
+
+            <div th:if="${activite.adresse != null}" property="location" typeof="https://schema.org/Place" class="mt-2 text-slate-600">
+
+                <div property="address" typeof="https://schema.org/PostalAddress">
+                    <span property="streetAddress" th:text="|${activite.adresse.numero} ${activite.adresse.voie}|">Adresse</span>,
+
+                    <span property="addressLocality" th:text="${activite.adresse.ville}">Ville</span>
+
+                    <meta property="postalCode" th:content="${activite.adresse.codePostal}"/>
+                    <meta property="addressCountry" content="FR"/>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-8 grid gap-8 lg:grid-cols-3">
+            <div class="space-y-8 lg:col-span-2">
+
+                <section th:if="${activite.description != null}" class="rounded-2xl bg-white p-6 shadow-sm">
+                    <h2 class="mb-4 text-xl font-semibold text-slate-900">Description</h2>
+                    <p property="description" class="text-slate-700" th:text="${activite.description}">Description</p>
+                </section>
+
+                <section th:if="${activite.telephone != null or activite.horaires != null}" class="rounded-2xl bg-white p-6 shadow-sm">
+                    <h2 class="mb-4 text-xl font-semibold text-slate-900">Communication</h2>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div th:if="${activite.telephone != null}" class="rounded-xl border border-slate-200 p-5">
+                            <p class="mt-3 font-semibold" th:text="|Numéro de téléphone : ${activite.telephone}|"></p>
+                        </div>
+                        <div th:if="${activite.horaires != null}" class="rounded-xl border border-slate-200 p-5">
+                            <p class="mt-3 font-semibold" th:text="|Horaires : ${activite.horaires}|"></p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="rounded-2xl bg-white p-6 shadow-sm">
                     <h2 class="mb-4 text-xl font-semibold text-slate-900">Informations</h2>
                     <ul class="grid gap-3 sm:grid-cols-2 text-slate-700">
                         <li th:if="${evenement.type != null}" th:text="|Type : ${evenement.type}|"></li>
-                        <li th:if="${evenement.dateDebut != null}"
-                            th:text="|Du ${#temporals.format(evenement.dateDebut, 'dd/MM/yyyy')} au ${#temporals.format(evenement.dateFin, 'dd/MM/yyyy')}|"></li>
+
+                        <li th:if="${evenement.dateDebut != null}">
+                            <meta property="startDate" th:content="${#temporals.format(evenement.dateDebut, 'yyyy-MM-dd')}"/>
+                            Du
+                            <span th:text="${#temporals.format(evenement.dateDebut, 'dd/MM/yyyy')}">Date de début</span>
+
+                            <span th:if="${evenement.dateFin != null}">
+                                <meta property="endDate" th:content="${#temporals.format(evenement.dateFin, 'yyyy-MM-dd')}"/>
+                                au
+                                <span th:text="${#temporals.format(evenement.dateFin, 'dd/MM/yyyy')}">Date de fin</span>
+                            </span>
+                        </li>
                     </ul>
                 </section>
+
             </div>
 
-            <!-- Colonne droite : prix (événement) -->
-            <aside th:if="${evenement != null}">
+            <aside>
                 <div class="sticky top-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
                     <p class="text-slate-600 whitespace-nowrap">
-                        <span class="text-3xl font-bold text-slate-900"
-                            th:text="|${evenement.prix ?: 0} €|">
-                            0 €
-                        </span>
+                        <span class="text-3xl font-bold text-slate-900" th:text="|${evenement.prix ?: 0} €|">0 €</span>
                         / personne
                     </p>
+                    <div th:if="${evenement.prix != null}" property="offers" typeof="https://schema.org/Offer">
+                        <meta property="price" th:content="${evenement.prix}"/>
+                        <meta property="priceCurrency" content="EUR"/>
+                    </div>
                 </div>
             </aside>
         </div>
     </main>
-</body>
 
+</body>
 </html>
