@@ -14,8 +14,9 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
         LocalDate dateDebut
     );
 
+    List<Reservation> findByLogement_IdOrderByDateDebutAsc(Long logementId);
+
     List<Reservation> findByLocataireOrderByDateDebutDesc(Adherent locataire);
 
     List<Reservation> findByLogement_ProprietaireOrderByDateDebutAsc(Adherent proprietaire);
-
 }

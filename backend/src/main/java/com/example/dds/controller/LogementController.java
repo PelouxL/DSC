@@ -6,9 +6,11 @@ import java.util.Arrays;
 import java.util.Optional;
 import java.util.Set;
 import java.time.LocalDate;
+import java.util.List;
 
 import com.example.dds.service.LlmService;
 import com.example.dds.service.LogementService;
+import com.example.dds.controller.Reservation;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -20,7 +22,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.ui.Model;
 import org.springframework.security.core.Authentication;
 import org.springframework.data.domain.Page;
-
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -44,6 +45,11 @@ public class LogementController {
 
     @Autowired
     private AdherentRepository adherentRepo;
+
+    @Autowired
+    private ReservationRepository reservationRepo;
+
+
 
     private static final Set<String> PISCINE_TYPES_VALIDES = Set.of("creusee", "semi-enteree", "gonflable");
     private static final Set<String> PISCINE_NETTOYAGES_VALIDES = Set.of("chlore", "brome", "sel");
@@ -106,30 +112,8 @@ public class LogementController {
 
         return "logement";
     }
-    
 
-/* 
-    @GetMapping("/logement")
-    public String logement(Model model) {
-        return logementPage(model, 1);
-    }
-
-    @GetMapping("/logement/page/{pageNum}")
-    public String logementPage(Model model, @PathVariable int pageNum) {
-        if (pageNum < 1) {
-            return "redirect:/logement"; // évite le plantage sur /logement/page/0
-        }
-
-        Page<Logement> page = logementService.getLogements(pageNum);
-
-        model.addAttribute("currentPage", pageNum);
-        model.addAttribute("totalPages", page.getTotalPages());
-        model.addAttribute("logements", page.getContent());
-        return "logement";
-    }
-*/
-
-
+    /*
     @GetMapping("/logement/{id}")
     public String afficheCarte(@PathVariable long id, Authentication authentication, Model m) {
         Optional<Logement> opt = repo.findById(id);
@@ -141,6 +125,32 @@ public class LogementController {
             m.addAttribute("estProprietaire", estProprietaire(l, authentication));
             return "detail_logement";
         }
+    }
+    */
+
+    @GetMapping("/logement/{id}")
+    public String afficheCarte(@PathVariable long id, Authentication authentication, Model m) {
+        Optional<Logement> opt = repo.findById(id);
+        if (opt.isEmpty()) {
+            return "redirect:/logement?error=Logement introuvable";
+        }
+
+        Logement l = opt.get();
+        m.addAttribute("logement", l);
+        m.addAttribute("estProprietaire", estProprietaire(l, authentication));
+
+        List<Map<String, String>> plagesReservees = reservationRepo
+                .findByLogement_IdOrderByDateDebutAsc(id)
+                .stream()
+                .filter(r -> r.getDateDebut() != null && r.getDateFin() != null)
+                .map(r -> Map.of(
+                        "debut", r.getDateDebut().toString(),
+                        "fin", r.getDateFin().toString()
+                ))
+                .toList();
+
+        m.addAttribute("plagesReservees", plagesReservees);
+        return "detail_logement";
     }
 
     /* --------------- MODIFIER UN LOGEMENT --------------------- */

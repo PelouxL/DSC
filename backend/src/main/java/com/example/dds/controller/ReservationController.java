@@ -1,7 +1,11 @@
 package com.example.dds.controller;
 
 import java.time.LocalDate;
+
 import java.util.Optional;
+import java.util.List;
+import java.util.Map;
+
 import java.nio.charset.StandardCharsets;
 
 import org.springframework.stereotype.Controller;
@@ -49,6 +53,7 @@ public class ReservationController {
         model.addAttribute("logement", logementOpt.get());
         model.addAttribute("dateMinimum", LocalDate.now());
         model.addAttribute("success", success);
+        model.addAttribute("plagesReservees", recupererPlagesReservees(id));
         return "reservation";
     }
 
@@ -119,6 +124,7 @@ public class ReservationController {
     private String afficherErreur(Model model, Logement logement, String message) {
         model.addAttribute("logement", logement);
         model.addAttribute("dateMinimum", LocalDate.now());
+        model.addAttribute("plagesReservees", recupererPlagesReservees(logement.getId()));
         model.addAttribute("erreur", message);
         return "reservation";
     }
@@ -205,5 +211,16 @@ public class ReservationController {
         boolean estLocataire = reservation.getLocataire().getEmail().equals(email);
         boolean estProprietaire = reservation.getLogement().getProprietaire().getEmail().equals(email);
         return estLocataire || estProprietaire;
+    }
+
+    private List<Map<String, String>> recupererPlagesReservees(Long logementId) {
+        return reservationRepo.findByLogement_IdOrderByDateDebutAsc(logementId)
+            .stream()
+            .filter(r -> r.getDateDebut() != null && r.getDateFin() != null)
+            .map(r -> Map.of(
+                "debut", r.getDateDebut().toString(),
+                "fin", r.getDateFin().toString()
+            ))
+            .toList();
     }
 }
