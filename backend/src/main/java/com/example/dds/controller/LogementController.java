@@ -8,6 +8,7 @@ import java.util.Set;
 import java.time.LocalDate;
 
 import com.example.dds.service.LlmService;
+import com.example.dds.service.LogementFiltre;
 import com.example.dds.service.LogementService;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,39 +71,29 @@ public class LogementController {
         return "formLogement";
     }
 
-    @GetMapping("/logement")
-    public String logement(@RequestParam(defaultValue = "1") int page,
-                            @RequestParam(required = false) LocalDate dateDebut,
-                            @RequestParam(required = false) LocalDate dateFin,
-                            @RequestParam(required = false) Integer voyageurs,
-                            @RequestParam(required = false) Integer prixMin,
-                            @RequestParam(required = false) Integer prixMax,
-                            @RequestParam(required = false) String tri,
-                            Model model) {
+  @GetMapping("/logement")
+    public String logement(
+            @RequestParam(defaultValue = "1") int page,
+            @ModelAttribute("filtre") LogementFiltre filtre,
+            Model model) {
 
         if (page < 1) {
             return "redirect:/logement";
         }
 
-        boolean enRecherche = (dateDebut != null || dateFin != null || voyageurs != null
-            || prixMin != null || prixMax != null || (tri != null && !tri.isBlank()));
+        filtre.normaliser();
+        boolean enRecherche = filtre.estActif();
 
-    Page<Logement> resultats = enRecherche
-            ? logementService.rechercherLogements(dateDebut, dateFin, voyageurs, prixMin, prixMax, tri, page)
-            : logementService.getLogements(page);
+        Page<Logement> resultats = enRecherche
+                ? logementService.rechercherLogements(filtre, page)
+                : logementService.getLogements(page);
 
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", resultats.getTotalPages());
+        model.addAttribute("totalElements", resultats.getTotalElements());
         model.addAttribute("logements", resultats.getContent());
         model.addAttribute("enRecherche", enRecherche);
-
-        // Critères conservés pour le formulaire et la pagination
-        model.addAttribute("dateDebut", dateDebut);
-        model.addAttribute("dateFin", dateFin);
-        model.addAttribute("voyageurs", voyageurs);
-        model.addAttribute("prixMin", prixMin);
-        model.addAttribute("prixMax", prixMax);
-        model.addAttribute("tri", tri);
+        model.addAttribute("filtre", filtre);
 
         return "logement";
     }
