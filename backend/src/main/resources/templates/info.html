@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>À propos – AlloFraicheur</title>
+    <title>À propos - AlloFraicheur</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
@@ -36,17 +36,24 @@
         </div>
     </nav>
 
-    <main class="mx-auto max-w-6xl px-4 py-10">
+    <main class="mx-auto max-w-6xl px-4 py-10" vocab="https://schema.org/" typeof="AboutPage">
+
+        <meta property="name" content="À propos - AlloFraicheur"/>
+
+        <div property="about" typeof="City">
+            <meta property="name" content="Boulogne-sur-Mer"/>
+        </div>
 
         <!-- En-tête -->
         <header class="mb-12 text-center">
             <span class="text-sm font-semibold uppercase tracking-widest text-emerald-700">
                 AlloFraicheur
             </span>
-            <h1 class="mt-3 text-4xl font-bold text-emerald-800">
+            <h1 property="headline" class="mt-3 text-4xl font-bold text-emerald-800">
                 À propos de notre projet
             </h1>
-            <p class="mx-auto mt-4 max-w-2xl text-lg text-slate-600">
+
+            <p property="description" class="mx-auto mt-4 max-w-2xl text-lg text-slate-600">
                 Découvrez le projet Refuge climatique et les raisons qui nous ont conduits à choisir Boulogne-sur-Mer.
             </p>
         </header>
@@ -133,6 +140,7 @@
             <a href="https://www.ville-boulogne-sur-mer.fr/"
                target="_blank"
                rel="noopener noreferrer"
+               vocab=""
                class="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-6 py-3 font-semibold text-white transition hover:bg-emerald-700">
                 Site officiel de la mairie
                 <span>↗</span>
