@@ -40,7 +40,7 @@
         <p th:if="${erreur != null}" th:text="${erreur}" style="color: red; font-weight: bold;"></p>
 
         <!-- Formulaire -->
-        <form th:action="@{/formLogement}" method="post">
+        <form th:action="@{/formLogement}" method="post" enctype="multipart/form-data">
 
             <div class="infos_logement">
                 <h2>Informations du logement</h2>
@@ -60,6 +60,14 @@
                             placeholder="Description du logement..."
                             th:text="${(logement != null && logement['description'] != null) ? logement['description'] : ''}"></textarea>
                     </li>
+
+                    <div>
+                        <label for="imageFile" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            Photo du logement (optionnel)
+                        </label>
+                        <input type="file" id="imageFile" name="imageFile" accept="image/png, image/jpeg, image/webp, image/gif"
+                            class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 file:mr-4 file:rounded-full file:border-0 file:bg-emerald-50 file:px-4 file:py-1.5 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100">
+                    </div>
 
                     <!-- Adresse -->
                     <li>

@@ -179,20 +179,31 @@
             <div th:if="${!#lists.isEmpty(mesReservations)}" class="space-y-4">
                 <div th:each="r : ${mesReservations}"
                      class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 p-4 sm:flex-row sm:items-center">
-                    <div>
-                        <a th:href="@{/logement/{id}(id=${r.logement.id})}"
-                           class="text-lg font-bold text-slate-800 hover:text-emerald-700"
-                           th:text="${r.logement.nom ?: r.logement.type}">
-                            Logement
+                    <div class="flex items-center gap-4">
+                        <!-- Vignette du logement si une photo est enregistrée -->
+                        <a th:if="${r.logement.imageUrl != null and !r.logement.imageUrl.isBlank()}"
+                           th:href="@{/logement/{id}(id=${r.logement.id})}"
+                           class="hidden shrink-0 overflow-hidden rounded-xl sm:block">
+                            <img th:src="@{${r.logement.imageUrl}}"
+                                 th:alt="${r.logement.nom ?: r.logement.type}"
+                                 class="h-20 w-28 object-cover transition hover:scale-105">
                         </a>
-                        <p class="text-sm text-slate-500"
-                           th:text="|Du ${#temporals.format(r.dateDebut, 'dd/MM/yyyy')} au ${#temporals.format(r.dateFin, 'dd/MM/yyyy')} · ${r.nombreNuits} nuit(s) · ${r.nombreVoyageurs} voyageur(s)|">
-                            Dates
-                        </p>
-                        <p class="mt-1 text-sm font-semibold text-emerald-700"
-                           th:text="|Total : ${r.montantTotal} € (${r.montantParNuit} € / nuit)|">
-                            Total
-                        </p>
+
+                        <div>
+                            <a th:href="@{/logement/{id}(id=${r.logement.id})}"
+                               class="text-lg font-bold text-slate-800 hover:text-emerald-700"
+                               th:text="${r.logement.nom ?: r.logement.type}">
+                                Logement
+                            </a>
+                            <p class="text-sm text-slate-500"
+                               th:text="|Du ${#temporals.format(r.dateDebut, 'dd/MM/yyyy')} au ${#temporals.format(r.dateFin, 'dd/MM/yyyy')} · ${r.nombreNuits} nuit(s) · ${r.nombreVoyageurs} voyageur(s)|">
+                                Dates
+                            </p>
+                            <p class="mt-1 text-sm font-semibold text-emerald-700"
+                               th:text="|Total : ${r.montantTotal} € (${r.montantParNuit} € / nuit)|">
+                                Total
+                            </p>
+                        </div>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
@@ -238,7 +249,12 @@
 
                     <div>
                         <a th:href="@{/logement/{id}(id=${l.id})}" class="group block">
+                            <!-- Photo du logement si présente, sinon dégradé par défaut -->
                             <div class="relative h-32 bg-gradient-to-r from-amber-200 to-rose-200">
+                                <img th:if="${l.imageUrl != null and !l.imageUrl.isBlank()}"
+                                     th:src="@{${l.imageUrl}}"
+                                     th:alt="${l.nom ?: l.type}"
+                                     class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
                                 <div class="absolute inset-0 flex items-end bg-gradient-to-t from-black/40 p-3">
                                     <span class="font-semibold text-white" th:text="|${l.montantParNuit} € / nuit|">Prix</span>
                                 </div>
@@ -277,9 +293,9 @@
                                         <span class="block text-slate-600">
                                             Tél. :
                                             <a th:if="${!#strings.isEmpty(r.locataire.telephone)}"
-                                            th:href="|tel:${r.locataire.telephone}|"
-                                            th:text="${r.locataire.telephone}"
-                                            class="font-medium text-emerald-700 hover:underline">
+                                               th:href="|tel:${r.locataire.telephone}|"
+                                               th:text="${r.locataire.telephone}"
+                                               class="font-medium text-emerald-700 hover:underline">
                                                 06 00 00 00 00
                                             </a>
                                             <span th:if="${#strings.isEmpty(r.locataire.telephone)}" class="italic text-slate-400">

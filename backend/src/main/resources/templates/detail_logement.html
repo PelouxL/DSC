@@ -56,6 +56,12 @@
             <p th:if="${logement.adresse != null}" class="mt-2 text-slate-600"
                 th:text="|${logement.adresse.numero ?: ''} ${logement.adresse.voie ?: ''}, ${logement.adresse.codePostal ?: ''} ${logement.adresse.ville ?: ''}|">Adresse</p>
         </div>
+        <div th:if="${logement.imageUrl != null and !logement.imageUrl.isBlank()}"
+            class="mt-6 overflow-hidden rounded-3xl bg-white shadow-sm">
+            <img th:src="@{${logement.imageUrl}}"
+                th:alt="${logement.nom ?: logement.type}"
+                class="max-h-[420px] w-full object-cover">
+        </div>
 
         <div class="mt-8 grid gap-8 lg:grid-cols-3">
 

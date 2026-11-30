@@ -88,11 +88,14 @@ public class Logement {
 
     Boolean amenagementPersonneAMobiliteReduite;
 
+    @Column(name = "image_url")
+    String imageUrl;
+
     public Logement() {}
 
     public Logement(Adherent proprietaire, Adresse adresse, Integer secteurId, String type, Integer montantParNuit,
                     Integer nbLitSimple, Integer nbLitDouble, Boolean garage, Boolean piscine,
-                    String climatisation, String chauffage, Boolean balcon) {
+                    String climatisation, String chauffage, Boolean balcon, String imageUrl) {
         this.proprietaire = proprietaire;
         this.adresse = adresse;
         this.secteurId = secteurId;
@@ -105,12 +108,13 @@ public class Logement {
         this.climatisation = climatisation;
         this.chauffage = chauffage;
         this.balcon = balcon;
+        this.imageUrl = imageUrl;
     }
 
     public Logement(Adherent proprietaire, Adresse adresse, Integer secteurId, 
                     String nom, String description, String type, Integer montantParNuit,
                     Integer nbLitSimple, Integer nbLitDouble, Boolean garage, Boolean piscine,
-                    String climatisation, String chauffage, Boolean balcon) {
+                    String climatisation, String chauffage, Boolean balcon, String imageUrl) {
         this.proprietaire = proprietaire;
         this.adresse = adresse;
         this.secteurId = secteurId;
@@ -125,5 +129,7 @@ public class Logement {
         this.climatisation = climatisation;
         this.chauffage = chauffage;
         this.balcon = balcon;
+        this.imageUrl = imageUrl;
+
     }
 }
