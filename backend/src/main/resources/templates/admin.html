@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>Espace admin – AlloFraicheur</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-[#E3F0E1] font-sans text-slate-800">
+
+    <nav aria-label="Navigation principale"
+        class="sticky top-0 z-10 border-b border-emerald-100 bg-white/80 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3">
+            <a th:href="@{/}" class="flex items-center gap-2 text-xl font-bold text-emerald-700">
+                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white">❄</span>
+                AlloFraicheur
+            </a>
+            <ul class="flex flex-wrap items-center gap-1 text-sm font-medium text-slate-700">
+                <li><a th:href="@{/}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Accueil</a></li>
+                <li><a th:href="@{/profil}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Profil</a></li>
+                <li><a th:href="@{/info}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">À propos</a></li>
+                <li><a th:href="@{/logement}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Logements</a></li>
+                <li><a th:href="@{/activites}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Activités</a></li>
+                <li><a th:href="@{/creeLogement}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Ajouter un logement</a></li>
+                <li sec:authorize="!isAuthenticated()"><a th:href="@{/formConnexion}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se connecter</a></li>
+                <li sec:authorize="isAuthenticated()">
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se déconnecter</button>
+                    </form>
+                </li>
+                <li sec:authorize="!isAuthenticated()">
+                    <a th:href="@{/formInscription}" class="rounded-full bg-emerald-600 px-4 py-2 text-white transition hover:bg-emerald-700">Inscription</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+    
+<main class="mx-auto max-w-6xl px-4 py-8">
+
+    <h1 class="text-3xl font-bold text-slate-900">Espace admin</h1>
+
+    <a th:href="@{/admin/activites/nouvelle}"
+       class="mt-4 inline-block rounded-full bg-emerald-600 px-4 py-2 text-sm text-white hover:bg-emerald-700">
+        Ajouter une activité
+    </a>
+
+    <p th:if="${success}" th:text="${success}" class="mt-4 rounded bg-emerald-100 p-3 text-emerald-800"></p>
+    <p th:if="${error}" th:text="${error}" class="mt-4 rounded bg-red-100 p-3 text-red-800"></p>
+
+    <section class="mt-8 rounded-2xl bg-white p-6 shadow-sm">
+        <h2 class="mb-4 text-xl font-semibold text-slate-900">Adhérents</h2>
+
+        <table class="w-full text-left">
+            <thead>
+                <tr class="border-b text-sm text-slate-500">
+                    <th class="py-2">Nom</th>
+                    <th class="py-2">Email</th>
+                    <th class="py-2">Rôle</th>
+                    <th class="py-2">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="a : ${adherents}" class="border-b">
+                    <td class="py-2" th:text="|${a.prenom} ${a.nom}|">Nom</td>
+                    <td class="py-2" th:text="${a.email}">email</td>
+                    <td class="py-2" th:text="${a.role}">USER</td>
+                    <td class="py-2">
+                        <form th:action="@{/admin/adherents/{id}/role(id=${a.id})}" method="post">
+                            <input type="hidden" name="role"
+                                   th:value="${a.role == 'ADMIN'} ? 'USER' : 'ADMIN'">
+                            <button type="submit"
+                                    class="rounded-full px-3 py-1 text-sm text-white"
+                                    th:classappend="${a.role == 'ADMIN'} ? 'bg-red-600 hover:bg-red-700' : 'bg-emerald-600 hover:bg-emerald-700'"
+                                    th:text="${a.role == 'ADMIN'} ? 'Retirer admin' : 'Passer admin'">
+                                Passer admin
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>
