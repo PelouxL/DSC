@@ -382,70 +382,201 @@
                         </a>
                     </div>
 
-                    <div th:if="${!#lists.isEmpty(logements)}" class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-                        <a th:each="l : ${logements}" th:href="@{/logement/{id}(id=${l.id})}"
-                            class="group block overflow-hidden rounded-2xl bg-white shadow transition-transform duration-300 hover:scale-[1.02] hover:shadow-xl">
+                    
+                    <div th:if="${!#lists.isEmpty(logements)}"
+                         class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
+                         property="mainEntity"
+                         typeof="ItemList">
 
-                            <div class="relative h-40 bg-gradient-to-r from-amber-200 to-rose-200">
-                                <img th:if="${l.imageUrl != null and !l.imageUrl.isBlank()}" th:src="@{${l.imageUrl}}"
-                                    th:alt="${l.nom ?: l.type}" class="h-full w-full object-cover">
-                                <div
-                                    class="absolute inset-0 flex items-end justify-between bg-gradient-to-t from-black/50 p-3">
-                                    <span class="font-semibold text-white"
-                                        th:text="|${l.montantParNuit} € / nuit|">Prix</span>
-                                    <span th:if="${l.piscine == true}"
-                                        class="rounded-full bg-emerald-600/90 px-2.5 py-0.5 text-xs font-medium text-white">
-                                        Piscine
-                                    </span>
+                        <meta property="numberOfItems" th:content="${#lists.size(logements)}"/>
+
+                        <a th:each="l, iter : ${logements}"
+                           th:href="@{/logement/{id}(id=${l.id})}"
+                           property="itemListElement"
+                           typeof="ListItem"
+                           class="group block overflow-hidden rounded-2xl bg-white shadow transition-transform duration-300 hover:scale-[1.02] hover:shadow-xl">
+
+                            <meta property="position" th:content="${iter.count}"/>
+
+                            <div property="item" typeof="VacationRental">
+
+                                <meta property="url" th:content="@{/logement/{id}(id=${l.id})}"/>
+
+                                <div class="relative h-40 bg-gradient-to-r from-amber-200 to-rose-200">
+                                    <img th:if="${l.imageUrl != null and !l.imageUrl.isBlank()}"
+                                         th:src="@{${l.imageUrl}}"
+                                         th:alt="${l.nom ?: l.type}"
+                                         property="image"
+                                         class="h-full w-full object-cover">
+
+                                    <div class="absolute inset-0 flex items-end justify-between bg-gradient-to-t from-black/50 p-3">
+                                        <span class="font-semibold text-white" th:text="|${l.montantParNuit} € / nuit|">Prix</span>
+
+                                        <span th:if="${l.piscine == true}"
+                                            class="rounded-full bg-emerald-600/90 px-2.5 py-0.5 text-xs font-medium text-white">
+                                            Piscine
+                                        </span>
+                                    </div>
                                 </div>
-                            </div>
 
-                            <div class="p-4">
-                                <h3 class="font-semibold transition group-hover:text-emerald-700"
-                                    th:text="${l.nom ?: l.type}">Nom</h3>
-                                <p class="text-sm text-slate-500" th:text="${l.type}">Type</p>
-                                <p th:if="${l.adresse != null}" class="text-sm text-slate-500"
-                                    th:text="|${l.adresse.numero} ${l.adresse.voie}, ${l.adresse.ville}|">Adresse</p>
-                                <p class="mt-1 text-sm text-slate-500"
-                                    th:text="|${l.nbLitSimple ?: 0} lit(s) simple(s) · ${l.nbLitDouble ?: 0} lit(s) double(s)|">
-                                    Lits</p>
+                                <div class="p-4">
+                                    <h3 property="name"
+                                        class="font-semibold transition group-hover:text-emerald-700"
+                                        th:text="${l.nom ?: l.type}">
+                                        Nom
+                                    </h3>
+
+                                    <p class="text-sm text-slate-500" th:text="${l.type}">Type</p>
+
+                                    <div th:if="${l.adresse != null}"
+                                        property="address"
+                                        typeof="PostalAddress"
+                                        class="text-sm text-slate-500">
+
+                                        <span property="streetAddress" th:text="|${l.adresse.numero} ${l.adresse.voie}|">Adresse</span>,
+                                        <span property="addressLocality" th:text="${l.adresse.ville}">Ville</span>
+                                        <meta property="postalCode" th:content="${l.adresse.codePostal}"/>
+                                        <meta property="addressCountry" content="FR"/>
+                                    </div>
+
+                                    <p class="mt-1 text-sm text-slate-500"
+                                       th:text="|${l.nbLitSimple ?: 0} lit(s) simple(s) · ${l.nbLitDouble ?: 0} lit(s) double(s)|">
+                                        Lits
+                                    </p>
+
+                                    <div property="makesOffer" typeof="Offer">
+                                        <meta property="price" th:content="${l.montantParNuit}"/>
+                                        <meta property="priceCurrency" content="EUR"/>
+                                    </div>
+
+                                    <!-- Informations complémentaires sur le logement -->
+                                    <div property="containsPlace" typeof="Accommodation">
+
+                                        <!-- Capacité d'accueil calculée à partir des lits -->
+                                        <div property="occupancy" typeof="QuantitativeValue">
+                                            <meta property="value" th:content="${(l.nbLitSimple ?: 0) + (l.nbLitDouble ?: 0) * 2}"/>
+                                            <meta property="unitCode" content="C62"/>
+                                        </div>
+
+                                        <!-- Surface habitable -->
+                                        <div th:if="${l.surfaceHabitable != null}" property="floorSize" typeof="QuantitativeValue">
+                                            <meta property="value" th:content="${l.surfaceHabitable}"/>
+                                            <meta property="unitCode" content="MTK"/>
+                                        </div>
+
+                                        <!-- Animaux autorisés -->
+                                        <meta th:if="${l.animauxAutorises != null}" property="petsAllowed" th:content="${l.animauxAutorises}"/>
+
+                                        <!-- Piscine -->
+                                        <div th:if="${l.piscine == true}"
+                                            property="amenityFeature"
+                                            typeof="LocationFeatureSpecification">
+                                            <meta property="name" content="pool"/>
+                                            <meta property="value" content="true"/>
+                                        </div>
+
+                                        <!-- Garage -->
+                                        <div th:if="${l.garage == true}"
+                                            property="amenityFeature"
+                                            typeof="LocationFeatureSpecification">
+                                            <meta property="name" content="garage"/>
+                                            <meta property="value" content="true"/>
+                                        </div>
+
+                                        <!-- Wi-Fi -->
+                                        <div th:if="${l.wifi == true}"
+                                            property="amenityFeature"
+                                            typeof="LocationFeatureSpecification">
+                                            <meta property="name" content="wifi"/>
+                                            <meta property="value" content="true"/>
+                                        </div>
+
+                                        <!-- Télévision -->
+                                        <div th:if="${l.television == true}"
+                                            property="amenityFeature"
+                                            typeof="LocationFeatureSpecification">
+                                            <meta property="name" content="tv"/>
+                                            <meta property="value" content="true"/>
+                                        </div>
+
+                                        <!-- Balcon -->
+                                        <div th:if="${l.balcon == true}"
+                                            property="amenityFeature"
+                                            typeof="LocationFeatureSpecification">
+                                            <meta property="name" content="balcony"/>
+                                            <meta property="value" content="true"/>
+                                        </div>
+
+                                        <!-- Climatisation -->
+                                        <div th:if="${l.climatisation != null and !l.climatisation.isBlank()}"
+                                            property="amenityFeature"
+                                            typeof="LocationFeatureSpecification">
+                                            <meta property="name" content="ac"/>
+                                            <meta property="value" content="true"/>
+                                        </div>
+
+                                        <!-- Chauffage -->
+                                        <div th:if="${l.chauffage != null and !l.chauffage.isBlank()}"
+                                            property="amenityFeature"
+                                            typeof="LocationFeatureSpecification">
+                                            <meta property="name" content="heating"/>
+                                            <meta property="value" content="true"/>
+                                        </div>
+
+                                        <!-- Salle de bain et WC séparés -->
+                                        <div th:if="${l.salleDeBainEtWcSepares == true}"
+                                            property="amenityFeature"
+                                            typeof="LocationFeatureSpecification">
+                                            <meta property="name" content="Salle de bain et WC séparés"/>
+                                            <meta property="value" content="true"/>
+                                        </div>
+
+                                        <!-- Accessibilité PMR -->
+                                        <div th:if="${l.amenagementPersonneAMobiliteReduite == true}"
+                                            property="amenityFeature"
+                                            typeof="LocationFeatureSpecification">
+                                            <meta property="name" content="wheelchairAccessible"/>
+                                            <meta property="value" content="true"/>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </a>
                     </div>
 
                     <!-- Pagination (visuel identique à Activités, conserve les filtres) -->
                     <nav th:if="${totalPages > 1}" aria-label="Pagination" class="mt-12 flex justify-center">
-                        <div
-                            class="flex flex-wrap items-center justify-center gap-1 rounded-full bg-white p-1.5 text-sm font-medium shadow-sm ring-1 ring-slate-100">
+                        <div class="flex flex-wrap items-center justify-center gap-1 rounded-full bg-white p-1.5 text-sm font-medium shadow-sm ring-1 ring-slate-100">
                             <button th:if="${currentPage > 1}" type="button" th:onclick="|allerPage(1)|"
-                                class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">«
-                                Début</button>
+                                    class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">«
+                                Début
+                            </button>
                             <button th:if="${currentPage > 1}" type="button"
-                                th:onclick="|allerPage(${currentPage - 1})|"
-                                class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">‹
-                                Précédent</button>
+                                    th:onclick="|allerPage(${currentPage - 1})|"
+                                    class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">‹
+                                Précédent
+                            </button>
 
-                            <th:block th:with="debut=${currentPage - 1 < 1 ? 1 : (currentPage - 1 > totalPages - 5 ? totalPages - 5 : currentPage - 1)},
-                           fin=${debut + 2}">
+                            <th:block th:with="debut=${currentPage - 1 < 1 ? 1 : (currentPage - 1 > totalPages - 5 ? totalPages - 5 : currentPage - 1)}, fin=${debut + 2}">
                                 <th:block th:each="i : ${#numbers.sequence(1, totalPages)}"
-                                    th:with="visible=${totalPages <= 7 or (i >= debut and i <= fin) or i > totalPages - 3 or (i == fin + 1 and i == totalPages - 3)},
-                         precedentVisible=${totalPages <= 7 or (i - 1 >= debut and i - 1 <= fin) or i - 1 > totalPages - 3}">
+                                          th:with="visible=${totalPages <= 7 or (i >= debut and i <= fin) or i > totalPages - 3 or (i == fin + 1 and i == totalPages - 3)},
+                                                   precedentVisible=${totalPages <= 7 or (i - 1 >= debut and i - 1 <= fin) or i - 1 > totalPages - 3}">
                                     <button th:if="${visible and i != currentPage}" type="button"
-                                        th:onclick="|allerPage(${i})|" th:text="${i}"
-                                        class="min-w-[2.5rem] rounded-full px-3 py-2 text-center transition hover:bg-emerald-50 hover:text-emerald-700">1</button>
+                                            th:onclick="|allerPage(${i})|" th:text="${i}"
+                                            class="min-w-[2.5rem] rounded-full px-3 py-2 text-center transition hover:bg-emerald-50 hover:text-emerald-700">1</button>
                                     <span th:if="${i == currentPage}" th:text="${i}" aria-current="page"
-                                        class="min-w-[2.5rem] rounded-full bg-emerald-600 px-3 py-2 text-center text-white shadow-sm shadow-emerald-600/30">1</span>
+                                          class="min-w-[2.5rem] rounded-full bg-emerald-600 px-3 py-2 text-center text-white shadow-sm shadow-emerald-600/30">1</span>
                                     <span th:if="${!visible and precedentVisible}" class="px-2 text-slate-400">…</span>
                                 </th:block>
                             </th:block>
 
                             <button th:if="${currentPage < totalPages}" type="button"
-                                th:onclick="|allerPage(${currentPage + 1})|"
-                                class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Suivant
+                                    th:onclick="|allerPage(${currentPage + 1})|"
+                                    class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Suivant
                                 ›</button>
                             <button th:if="${currentPage < totalPages}" type="button"
-                                th:onclick="|allerPage(${totalPages})|"
-                                class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Dernière
+                                    th:onclick="|allerPage(${totalPages})|"
+                                    class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Dernière
                                 »</button>
                         </div>
                     </nav>
