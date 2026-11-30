@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head>
     <meta charset="utf-8">
@@ -38,7 +38,10 @@
     </nav>
 
 
-    <main class="mx-auto max-w-6xl px-4 py-8">
+    <main vocab="https://schema.org/" typeof="CollectionPage" class="mx-auto max-w-6xl px-4 py-8">
+
+        <meta property="name" content="Activités autour de Boulogne-sur-Mer"/>
+        <meta property="description" content="Découvrez les sports, parcs, magasins et événements autour de Boulogne-sur-Mer."/>
 
         <h1 class="text-3xl font-bold text-slate-900">Activités</h1>
         <p class="mt-1 text-slate-500">Sports, parcs, commerces et événements autour de vous.</p>
@@ -52,98 +55,221 @@
             class="mt-8 rounded-2xl bg-white p-6 text-slate-600 shadow-sm">Aucune activité pour le moment.</p>
 
         <!-- ===== Sports ===== -->
-        <section th:unless="${#lists.isEmpty(sports)}" class="mt-8">
+        <section th:unless="${#lists.isEmpty(sports)}" property="mainEntity" typeof="ItemList" class="mt-8">
+
+            <meta property="name" content="Sports"/>
+
             <h2 class="mb-4 text-xl font-semibold text-slate-900">Sports</h2>
+
             <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                <a th:each="a : ${sports}" th:href="@{/activites/{id}(id=${a.id})}"
-                    class="block rounded-2xl bg-white p-6 shadow-sm transition hover:shadow-md">
-                    <h3 class="text-lg font-semibold text-slate-900" th:text="${a.nom}">Nom</h3>
-                    <p th:if="${a.secteur != null}"
-                        class="mt-1 text-xs font-semibold uppercase tracking-wide text-emerald-700"
-                        th:text="${a.secteur.nom}">Secteur</p>
-                    <p th:if="${a.adresse != null}" class="mt-1 text-sm text-slate-500"
-                        th:text="|${a.adresse.numero} ${a.adresse.voie}, ${a.adresse.ville}|">Adresse</p>
-                    <p th:if="${a.description != null}" class="mt-3 text-slate-700" th:text="${a.description}">
-                        Description</p>
-                    <p th:if="${a.horaires != null}" class="mt-3 text-sm font-medium text-emerald-700"
-                        th:text="|Horaires : ${a.horaires}|">Horaires</p>
+                <a th:each="a, iter : ${sports}"
+                   property="itemListElement" typeof="ListItem"
+                   th:href="@{/activites/{id}(id=${a.id})}"
+                   class="block rounded-2xl bg-white p-6 shadow-sm transition hover:shadow-md">
+
+                    <meta property="position" th:content="${iter.count}"/>
+
+                    <div property="item" typeof="SportsActivityLocation">
+                        <meta property="url" th:content="@{/activites/{id}(id=${a.id})}"/>
+
+                        <h3 property="name" class="text-lg font-semibold text-slate-900" th:text="${a.nom}">Nom</h3>
+
+                        <p th:if="${a.secteur != null}"
+                           class="mt-1 text-xs font-semibold uppercase tracking-wide text-emerald-700"
+                           th:text="${a.secteur.nom}">Secteur</p>
+
+                        <div th:if="${a.adresse != null}" property="address" typeof="PostalAddress" class="mt-1 text-sm text-slate-500">
+
+                            <span property="streetAddress" th:text="|${a.adresse.numero} ${a.adresse.voie}|">Adresse</span>,
+                            <span property="addressLocality" th:text="${a.adresse.ville}">Ville</span>
+
+                            <meta property="postalCode" th:content="${a.adresse.codePostal}"/>
+                            <meta property="addressCountry" content="FR"/>
+                        </div>
+
+                        <p th:if="${a.description != null}"
+                           property="description"
+                           class="mt-3 text-slate-700"
+                           th:text="${a.description}">Description</p>
+
+                        <p th:if="${a.horaires != null}"
+                           class="mt-3 text-sm font-medium text-emerald-700"
+                           th:text="|Horaires : ${a.horaires}|">Horaires</p>
+                    </div>
                 </a>
             </div>
         </section>
 
         <!-- ===== Parcs ===== -->
-        <section th:unless="${#lists.isEmpty(parcs)}" class="mt-8">
+        <section th:unless="${#lists.isEmpty(parcs)}" property="mainEntity" typeof="ItemList" class="mt-8">
+
+            <meta property="name" content="Parcs"/>
+
             <h2 class="mb-4 text-xl font-semibold text-slate-900">Parcs</h2>
+
             <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                <a th:each="a : ${parcs}" th:href="@{/activites/{id}(id=${a.id})}"
-                    class="block rounded-2xl bg-white p-6 shadow-sm transition hover:shadow-md">
-                    <h3 class="text-lg font-semibold text-slate-900" th:text="${a.nom}">Nom</h3>
-                    <p th:if="${a.secteur != null}"
-                        class="mt-1 text-xs font-semibold uppercase tracking-wide text-emerald-700"
-                        th:text="${a.secteur.nom}">Secteur</p>
-                    <p th:if="${a.adresse != null}" class="mt-1 text-sm text-slate-500"
-                        th:text="|${a.adresse.numero} ${a.adresse.voie}, ${a.adresse.ville}|">Adresse</p>
-                    <p th:if="${a.description != null}" class="mt-3 text-slate-700" th:text="${a.description}">
-                        Description</p>
-                    <ul class="mt-3 flex flex-wrap gap-2 text-xs font-medium">
-                        <li th:if="${a.parc.parcEnfant == true}"
-                            class="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700">Jeux enfants</li>
-                        <li th:if="${a.parc.dispositifSportif == true}"
-                            class="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700">Sport</li>
-                        <li th:if="${a.parc.animauxAutorises == true}"
-                            class="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700">Animaux</li>
-                        <li th:if="${a.parc.pointDEau == true}"
-                            class="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700">Point d'eau</li>
-                    </ul>
-                    <p th:if="${a.horaires != null}" class="mt-3 text-sm font-medium text-emerald-700"
-                        th:text="|Horaires : ${a.horaires}|">Horaires</p>
+                <a th:each="a, iter : ${parcs}"
+                   property="itemListElement" typeof="ListItem"
+                   th:href="@{/activites/{id}(id=${a.id})}"
+                   class="block rounded-2xl bg-white p-6 shadow-sm transition hover:shadow-md">
+
+                    <meta property="position" th:content="${iter.count}"/>
+
+                    <div property="item" typeof="Park">
+                        <meta property="url" th:content="@{/activites/{id}(id=${a.id})}"/>
+
+                        <h3 property="name" class="text-lg font-semibold text-slate-900" th:text="${a.nom}">Nom</h3>
+
+                        <p th:if="${a.secteur != null}"
+                           class="mt-1 text-xs font-semibold uppercase tracking-wide text-emerald-700"
+                           th:text="${a.secteur.nom}">Secteur</p>
+
+                        <div th:if="${a.adresse != null}" property="address" typeof="PostalAddress" class="mt-1 text-sm text-slate-500">
+
+                            <span property="streetAddress" th:text="|${a.adresse.numero} ${a.adresse.voie}|">Adresse</span>,
+                            <span property="addressLocality" th:text="${a.adresse.ville}">Ville</span>
+
+                            <meta property="postalCode" th:content="${a.adresse.codePostal}"/>
+                            <meta property="addressCountry" content="FR"/>
+                        </div>
+
+                        <p th:if="${a.description != null}"
+                           property="description"
+                           class="mt-3 text-slate-700"
+                           th:text="${a.description}">Description</p>
+
+                        <ul class="mt-3 flex flex-wrap gap-2 text-xs font-medium">
+                            <li th:if="${a.parc.parcEnfant == true}"
+                                class="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700">Jeux enfants</li>
+                            <li th:if="${a.parc.dispositifSportif == true}"
+                                class="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700">Sport</li>
+                            <li th:if="${a.parc.animauxAutorises == true}"
+                                class="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700">Animaux</li>
+                            <li th:if="${a.parc.pointDEau == true}"
+                                class="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700">Point d'eau</li>
+                        </ul>
+
+                        <p th:if="${a.horaires != null}"
+                           class="mt-3 text-sm font-medium text-emerald-700"
+                           th:text="|Horaires : ${a.horaires}|">Horaires</p>
+                    </div>
                 </a>
             </div>
         </section>
 
         <!-- ===== Magasins ===== -->
-        <section th:unless="${#lists.isEmpty(magasins)}" class="mt-8">
+        <section th:unless="${#lists.isEmpty(magasins)}" property="mainEntity" typeof="ItemList" class="mt-8">
+
+            <meta property="name" content="Magasins"/>
+
             <h2 class="mb-4 text-xl font-semibold text-slate-900">Magasins</h2>
+
             <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                <a th:each="a : ${magasins}" th:href="@{/activites/{id}(id=${a.id})}"
-                    class="block rounded-2xl bg-white p-6 shadow-sm transition hover:shadow-md">
-                    <h3 class="text-lg font-semibold text-slate-900" th:text="${a.nom}">Nom</h3>
-                    <p th:if="${a.secteur != null}"
-                        class="mt-1 text-xs font-semibold uppercase tracking-wide text-emerald-700"
-                        th:text="${a.secteur.nom}">Secteur</p>
-                    <p th:if="${a.magasin.type != null}" class="mt-1 text-sm text-slate-500"
-                        th:text="${a.magasin.type}">Type</p>
-                    <p th:if="${a.adresse != null}" class="mt-1 text-sm text-slate-500"
-                        th:text="|${a.adresse.numero} ${a.adresse.voie}, ${a.adresse.ville}|">Adresse</p>
-                    <p th:if="${a.description != null}" class="mt-3 text-slate-700" th:text="${a.description}">
-                        Description</p>
-                    <p th:if="${a.horaires != null}" class="mt-3 text-sm font-medium text-emerald-700"
-                        th:text="|Horaires : ${a.horaires}|">Horaires</p>
+                <a th:each="a, iter : ${magasins}"
+                   property="itemListElement" typeof="ListItem"
+                   th:href="@{/activites/{id}(id=${a.id})}"
+                   class="block rounded-2xl bg-white p-6 shadow-sm transition hover:shadow-md">
+
+                    <meta property="position" th:content="${iter.count}"/>
+
+                    <div property="item" typeof="Store">
+                        <meta property="url" th:content="@{/activites/{id}(id=${a.id})}"/>
+
+                        <h3 property="name" class="text-lg font-semibold text-slate-900" th:text="${a.nom}">Nom</h3>
+
+                        <p th:if="${a.secteur != null}"
+                           class="mt-1 text-xs font-semibold uppercase tracking-wide text-emerald-700"
+                           th:text="${a.secteur.nom}">Secteur</p>
+
+                        <p th:if="${a.magasin.type != null}"
+                           class="mt-1 text-sm text-slate-500"
+                           th:text="${a.magasin.type}">Type</p>
+
+                        <div th:if="${a.adresse != null}" property="address" typeof="PostalAddress" class="mt-1 text-sm text-slate-500">
+
+                            <span property="streetAddress" th:text="|${a.adresse.numero} ${a.adresse.voie}|">Adresse</span>,
+                            <span property="addressLocality" th:text="${a.adresse.ville}">Ville</span>
+
+                            <meta property="postalCode" th:content="${a.adresse.codePostal}"/>
+                            <meta property="addressCountry" content="FR"/>
+                        </div>
+
+                        <p th:if="${a.description != null}"
+                           property="description"
+                           class="mt-3 text-slate-700"
+                           th:text="${a.description}">Description</p>
+
+                        <p th:if="${a.horaires != null}"
+                           class="mt-3 text-sm font-medium text-emerald-700"
+                           th:text="|Horaires : ${a.horaires}|">Horaires</p>
+                    </div>
                 </a>
             </div>
         </section>
 
         <!-- ===== Événements ===== -->
-        <section th:unless="${#lists.isEmpty(evenements)}" class="mt-8">
+        <section th:unless="${#lists.isEmpty(evenements)}" property="mainEntity" typeof="ItemList" class="mt-8">
+
+            <meta property="name" content="Événements"/>
+
             <h2 class="mb-4 text-xl font-semibold text-slate-900">Événements</h2>
+
             <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                <a th:each="a : ${evenements}" th:href="@{/activites/{id}(id=${a.id})}"
-                    class="block rounded-2xl bg-white p-6 shadow-sm transition hover:shadow-md">
-                    <div class="flex items-start justify-between gap-4">
-                        <h3 class="text-lg font-semibold text-slate-900" th:text="${a.nom}">Nom</h3>
+                <a th:each="a, iter : ${evenements}"
+                   property="itemListElement" typeof="ListItem"
+                   th:href="@{/activites/{id}(id=${a.id})}"
+                   class="block rounded-2xl bg-white p-6 shadow-sm transition hover:shadow-md">
+
+                    <meta property="position" th:content="${iter.count}"/>
+
+                    <div property="item" typeof="Event">
+                        <meta property="url" th:content="@{/activites/{id}(id=${a.id})}"/>
+
+                        <div class="flex items-start justify-between gap-4">
+                            <h3 property="name" class="text-lg font-semibold text-slate-900" th:text="${a.nom}">Nom</h3>
+
+                            <span class="whitespace-nowrap text-lg font-bold text-slate-900"
+                                  th:text="|${a.evenement.prix ?: 0} €|">0 €
+                            </span>
+                        </div>
+
                         <p th:if="${a.secteur != null}"
-                            class="mt-1 text-xs font-semibold uppercase tracking-wide text-emerald-700"
-                            th:text="${a.secteur.nom}">Secteur</p>
-                        <span class="whitespace-nowrap text-lg font-bold text-slate-900"
-                            th:text="|${a.evenement.prix ?: 0} €|">0 €</span>
+                           class="mt-1 text-xs font-semibold uppercase tracking-wide text-emerald-700"
+                           th:text="${a.secteur.nom}">Secteur</p>
+
+                        <p th:if="${a.evenement.type != null}"
+                           class="mt-1 text-sm text-slate-500"
+                           th:text="${a.evenement.type}">Type</p>
+
+                        <p th:if="${a.evenement.dateDebut != null}" class="mt-1 text-sm font-medium text-emerald-700">
+
+                            <meta property="startDate" th:content="${#temporals.format(a.evenement.dateDebut, 'yyyy-MM-dd')}"/>
+
+                            Du
+                            <span th:text="${#temporals.format(a.evenement.dateDebut, 'dd/MM/yyyy')}">
+                                Date de début
+                            </span>
+
+                            <span th:if="${a.evenement.dateFin != null}">
+                                <meta property="endDate" th:content="${#temporals.format(a.evenement.dateFin, 'yyyy-MM-dd')}"/>
+
+                                au
+                                <span th:text="${#temporals.format(a.evenement.dateFin, 'dd/MM/yyyy')}">
+                                    Date de fin
+                                </span>
+                            </span>
+                        </p>
+
+                        <p th:if="${a.description != null}"
+                           property="description"
+                           class="mt-3 text-slate-700"
+                           th:text="${a.description}">Description</p>
+
+                        <div th:if="${a.evenement.prix != null}" property="offers" typeof="Offer">
+                            <meta property="price" th:content="${a.evenement.prix}"/>
+                            <meta property="priceCurrency" content="EUR"/>
+                        </div>
                     </div>
-                    <p th:if="${a.evenement.type != null}" class="mt-1 text-sm text-slate-500"
-                        th:text="${a.evenement.type}">Type</p>
-                    <p th:if="${a.evenement.dateDebut != null}" class="mt-1 text-sm font-medium text-emerald-700"
-                        th:text="|Du ${#temporals.format(a.evenement.dateDebut, 'dd/MM/yyyy')} au ${#temporals.format(a.evenement.dateFin, 'dd/MM/yyyy')}|">
-                        Dates</p>
-                    <p th:if="${a.description != null}" class="mt-3 text-slate-700" th:text="${a.description}">
-                        Description</p>
                 </a>
             </div>
         </section>
