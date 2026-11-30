@@ -88,6 +88,7 @@ public class AdherentController {
         }
 
         try {
+            adherent.setRole("USER");
             adherentService.setComputingDerivedPassword(adherent, adherent.getMdp());
             adherentRepo.save(adherent);
         } catch (DataIntegrityViolationException e) {

@@ -10,4 +10,10 @@ public interface ActiviteRepository extends JpaRepository<Activite, Integer> {
 
     @Override
     List<Activite> findAll();
+
+    boolean existsByTelephone(String telephone);
+
+    boolean existsByTelephoneAndIdNot(String telephone, Integer id);
+
+    long countByIdLessThan(Integer id);
 }

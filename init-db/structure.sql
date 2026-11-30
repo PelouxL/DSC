@@ -21,6 +21,7 @@ CREATE TABLE adherent (
     telephone VARCHAR(20) UNIQUE NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     mdp VARCHAR(255) NOT NULL,
+    role VARCHAR(20) NOT NULL DEFAULT 'USER',
     note DECIMAL(3,1) CHECK (note >= 0 AND note <= 5),
     FOREIGN KEY (adresse_id) REFERENCES adresse(id)
 );
@@ -87,7 +88,7 @@ CREATE TABLE activite (
 
 CREATE TABLE sport (
     id INT PRIMARY KEY,
-    FOREIGN KEY (id) REFERENCES activite(id)
+    FOREIGN KEY (id) REFERENCES activite(id) ON DELETE CASCADE
 );
 
 CREATE TABLE parc (
@@ -96,13 +97,13 @@ CREATE TABLE parc (
     dispositif_sportif BOOLEAN DEFAULT FALSE,
     animaux_autorises BOOLEAN DEFAULT FALSE,
     point_d_eau BOOLEAN DEFAULT FALSE,
-    FOREIGN KEY (id) REFERENCES activite(id)
+    FOREIGN KEY (id) REFERENCES activite(id) ON DELETE CASCADE
 );
 
 CREATE TABLE magasin (
     id INT PRIMARY KEY,
     type VARCHAR(255) NOT NULL,
-    FOREIGN KEY (id) REFERENCES activite(id)
+    FOREIGN KEY (id) REFERENCES activite(id) ON DELETE CASCADE
 );
 
 CREATE TABLE evenement (
@@ -112,7 +113,7 @@ CREATE TABLE evenement (
     date_fin DATE NOT NULL,
     prix INT NOT NULL CHECK (prix >= 0),
     CHECK (date_fin >= date_debut),
-    FOREIGN KEY (id) REFERENCES activite(id)
+    FOREIGN KEY (id) REFERENCES activite(id) ON DELETE CASCADE
 );
 
 CREATE TABLE reservation (
