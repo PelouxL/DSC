@@ -150,9 +150,6 @@ INSERT INTO adherent (id, adresse_id, prenom, nom, telephone, email, mdp, note) 
 (2, 2, 'Marie', 'Curie', '0605060708', 'marie.curie@exemple.fr', 'mdp_hash_2', 4.8),
 (3, 3, 'Paul', 'Martin', '0609101112', 'paul.martin@exemple.fr', 'mdp_hash_3', 3.9),
 (4, 4, 'Sophie', 'Durand', '0613141516', 'sophie.durand@exemple.fr', 'mdp_hash_4', 5.0);
-(5, 5, 'teset', 'utilisateur', '061442435', 'test.ut@exemple.fr', '123', 4.0);
-
-UPDATE adherent SET role = 'ADMIN' WHERE email = 'test.ut@exemple.fr';
 
 -- 3. Logements (30 ajoutés)
 INSERT INTO logement (

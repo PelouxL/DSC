@@ -85,6 +85,7 @@ public class ActiviteController {
             m.addAttribute("parc", activite.getParc());
             m.addAttribute("magasin", activite.getMagasin());
             m.addAttribute("evenement", activite.getEvenement());
+             m.addAttribute("pageRetour", activiteRepo.countByIdLessThan(id) / 20 + 1);
             return "detail_activite";
         }
     }
@@ -232,9 +233,13 @@ public class ActiviteController {
 
     @PostMapping("/admin/activites/{id}/supprimer")
     public String supprimerActivite(@PathVariable Integer id) {
+
+        long nbAvant = activiteRepo.countByIdLessThan(id);
+        int page = (int) (nbAvant / 20) + 1;
+
         if (activiteRepo.existsById(id)) {
             activiteRepo.deleteById(id);
         }
-        return "redirect:/activites";
+        return "redirect:/activites/page/" + page;
     }
 }
