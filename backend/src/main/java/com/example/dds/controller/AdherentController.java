@@ -10,6 +10,8 @@ import org.springframework.ui.Model;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+
 import com.example.dds.secu.AdherentService;
 
 import org.springframework.ui.Model;
@@ -58,30 +60,6 @@ public class AdherentController {
     public String Connexion() {
         return "connexion";
     }
-
-    /* alors APPAREMENT le webSecu le fait tout seul DE LA MAGIE
-    @PostMapping("formConnexion")
-    public String traiterConnexion(
-            @RequestParam String email,
-            @RequestParam String mdp,
-            Model model,
-            HttpSession session) {
-
-        Optional<Adherent> adhereOpt = adherentRepo.findByEmail(email);
-
-        if(adhereOpt.isPresent()){
-            Adherent adherent = adhereOpt.get();
-
-            if(adherent.getMdp() != null && AdherentService.getCom){
-                session.setAttribute("utilisateur", adherent);
-                return "redirect:/";
-            }
-        }
-
-        model.addAttribute("error", "Email ou mot de passe incorrect.");
-        return "connexion";
-    }
-    */
 
     @GetMapping("/formInscription")
     public String Inscription() {
@@ -198,6 +176,43 @@ public class AdherentController {
 
         adherentRepo.save(adherent);
         redirectAttributes.addFlashAttribute("success", "Vos informations ont bien été mises à jour.");
+
+        return "redirect:/profil";
+    }
+
+    @PostMapping("/profil/reservation/{id}/annuler")
+    public String annulerReservationDepuisProfil(
+            @PathVariable Long id,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+
+        if (authentication == null || !authentication.isAuthenticated()
+                || "anonymousUser".equals(authentication.getPrincipal())) {
+            return "redirect:/formConnexion";
+        }
+
+        Optional<Adherent> adherentOpt = adherentRepo.findByEmail(authentication.getName());
+        if (adherentOpt.isEmpty()) {
+            return "redirect:/formConnexion";
+        }
+
+        Optional<Reservation> reservationOpt = reservationRepo.findById(id);
+        if (reservationOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("erreur", "Réservation introuvable.");
+            return "redirect:/profil";
+        }
+
+        Reservation reservation = reservationOpt.get();
+        Adherent adherent = adherentOpt.get();
+
+        if (reservation.getLocataire() == null
+                || reservation.getLocataire().getId() != adherent.getId()) {
+            redirectAttributes.addFlashAttribute("erreur", "Vous ne pouvez pas annuler cette réservation.");
+            return "redirect:/profil";
+        }
+
+        reservationRepo.delete(reservation);
+        redirectAttributes.addFlashAttribute("success", "Votre réservation a bien été annulée.");
 
         return "redirect:/profil";
     }

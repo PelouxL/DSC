@@ -78,10 +78,14 @@
             </div>
         </section>
 
-        <!-- Message de confirmation -->
+        <!-- Messages de confirmation / erreur -->
         <div th:if="${success}" th:text="${success}"
              class="rounded-2xl bg-green-100 p-4 font-medium text-green-800">
             Modifications enregistrées.
+        </div>
+        <div th:if="${erreur}" th:text="${erreur}"
+             class="rounded-2xl bg-red-100 p-4 font-medium text-red-700">
+            Erreur.
         </div>
 
         <!-- Informations personnelles & Adresse -->
@@ -191,19 +195,27 @@
                         </p>
                     </div>
 
-                    <div class="flex flex-wrap gap-2 text-xs font-semibold">
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
                         <a th:href="@{/reservation/{id}/facture(id=${r.id})}"
-                        class="rounded-full bg-emerald-600 px-4 py-2 text-white transition hover:bg-emerald-700">
+                           class="rounded-full bg-emerald-600 px-4 py-2 text-white transition hover:bg-emerald-700">
                             Voir la facture
                         </a>
                         <a th:href="@{/reservation/{id}/facture/pdf(id=${r.id})}"
-                        class="rounded-full border border-emerald-600 px-4 py-2 text-emerald-700 transition hover:bg-emerald-50">
+                           class="rounded-full border border-emerald-600 px-4 py-2 text-emerald-700 transition hover:bg-emerald-50">
                             PDF
                         </a>
                         <a th:href="@{/reservation/{id}/facture/xml(id=${r.id})}"
-                        class="rounded-full border border-slate-300 px-4 py-2 text-slate-600 transition hover:bg-slate-50">
+                           class="rounded-full border border-slate-300 px-4 py-2 text-slate-600 transition hover:bg-slate-50">
                             XML
                         </a>
+                        <button type="button"
+                                th:attr="data-action=@{/profil/reservation/{id}/annuler(id=${r.id})},
+                                         data-logement=${r.logement.nom ?: r.logement.type},
+                                         data-dates=|du ${#temporals.format(r.dateDebut, 'dd/MM/yyyy')} au ${#temporals.format(r.dateFin, 'dd/MM/yyyy')}|"
+                                onclick="ouvrirModaleAnnulation(this)"
+                                class="rounded-full border border-red-300 bg-red-50 px-4 py-2 text-red-700 transition hover:bg-red-100">
+                            Annuler
+                        </button>
                     </div>
                 </div>
             </div>
@@ -299,5 +311,81 @@
         </section>
 
     </main>
+
+    <!-- Pop-up de confirmation d'annulation -->
+    <div id="modale-annulation"
+         class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+         role="dialog" aria-modal="true" aria-labelledby="modale-annulation-titre">
+        <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl sm:p-7">
+            <div class="flex items-start gap-4">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-100 text-lg font-bold text-red-700">
+                    !
+                </div>
+                <div>
+                    <h3 id="modale-annulation-titre" class="text-lg font-bold text-slate-900">
+                        Confirmer l'annulation
+                    </h3>
+                    <p id="modale-annulation-texte" class="mt-2 text-sm leading-relaxed text-slate-600">
+                        Voulez-vous vraiment annuler cette réservation ?
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-6 flex flex-wrap justify-end gap-3">
+                <button type="button" id="btn-fermer-modale"
+                        class="rounded-full border border-slate-300 bg-white px-5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+                    Conserver
+                </button>
+
+                <form id="form-confirmer-annulation" th:action="@{/profil}" method="post">
+                    <button type="submit"
+                            class="rounded-full bg-red-600 px-5 py-2 text-sm font-semibold text-white shadow transition hover:bg-red-700">
+                        Annuler
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modale = document.getElementById('modale-annulation');
+        const formAnnulation = document.getElementById('form-confirmer-annulation');
+        const texteModale = document.getElementById('modale-annulation-texte');
+        const btnFermer = document.getElementById('btn-fermer-modale');
+
+        function ouvrirModaleAnnulation(bouton) {
+            const actionUrl = bouton.getAttribute('data-action');
+            const logementNom = bouton.getAttribute('data-logement') || 'ce logement';
+            const datesSejour = bouton.getAttribute('data-dates') || '';
+
+            formAnnulation.setAttribute('action', actionUrl);
+            texteModale.textContent = datesSejour
+                ? `Voulez-vous vraiment annuler votre réservation pour « ${logementNom} » (${datesSejour}) ? Cette action est irréversible.`
+                : `Voulez-vous vraiment annuler votre réservation pour « ${logementNom} » ? Cette action est irréversible.`;
+
+            modale.classList.remove('hidden');
+            modale.classList.add('flex');
+        }
+
+        function fermerModaleAnnulation() {
+            modale.classList.add('hidden');
+            modale.classList.remove('flex');
+        }
+
+        btnFermer.addEventListener('click', fermerModaleAnnulation);
+
+        modale.addEventListener('click', (event) => {
+            if (event.target === modale) {
+                fermerModaleAnnulation();
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !modale.classList.contains('hidden')) {
+                fermerModaleAnnulation();
+            }
+        });
+    </script>
 </body>
+
 </html>
