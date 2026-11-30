@@ -14,7 +14,7 @@
     <nav aria-label="Navigation principale"
         class="sticky top-0 z-20 border-b border-emerald-100 bg-white/80 backdrop-blur">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3">
-            <a th:href="@{/}" class="flex items-center gap-2 text-xl font-bold text-emerald-700">
+            <a th:href="@{ / }" class="flex items-center gap-2 text-xl font-bold text-emerald-700">
                 <span class="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white shadow-md shadow-emerald-600/30">❄</span>
                 AlloFraicheur
             </a>
@@ -39,162 +39,302 @@
         </div>
     </nav>
 
-    <main class="mx-auto max-w-6xl px-4 py-8">
+    <main vocab="https://schema.org/" typeof="CollectionPage" class="mx-auto max-w-6xl px-4 py-8">
 
-        <!-- ===== En-tête ===== -->
-        <header class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-emerald-500 to-teal-500 p-8 text-white shadow-xl shadow-emerald-900/10 sm:p-10">
-            <div class="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10"></div>
-            <div class="pointer-events-none absolute -bottom-20 right-24 h-48 w-48 rounded-full bg-white/10"></div>
+        <meta property="name" content="Activités - AlloFraicheur"/>
+        <meta property="description" content="Découvrez les sports, parcs, commerces et événements autour de vous."/>
 
-            <div class="relative">
-                <h1 class="text-3xl font-bold sm:text-4xl">Activités</h1>
-                <p class="mt-2 max-w-xl text-emerald-50">Sports, parcs, commerces et événements autour de vous.</p>
+        <div property="mainEntity" typeof="ItemList">
+            <meta property="numberOfItems"
+                  th:content="${#lists.size(sports) + #lists.size(parcs) + #lists.size(magasins) + #lists.size(evenements)}"/>
 
-                <!-- Raccourcis vers les sections présentes -->
-                <div class="mt-6 flex flex-wrap gap-2 text-sm font-medium">
-                    <a th:unless="${#lists.isEmpty(sports)}" href="#sports" class="rounded-full bg-white/20 px-4 py-1.5 ring-1 ring-white/30 backdrop-blur transition hover:bg-white/30">🏃 Sports</a>
-                    <a th:unless="${#lists.isEmpty(parcs)}" href="#parcs" class="rounded-full bg-white/20 px-4 py-1.5 ring-1 ring-white/30 backdrop-blur transition hover:bg-white/30">🌳 Parcs</a>
-                    <a th:unless="${#lists.isEmpty(magasins)}" href="#magasins" class="rounded-full bg-white/20 px-4 py-1.5 ring-1 ring-white/30 backdrop-blur transition hover:bg-white/30">🛍️ Magasins</a>
-                    <a th:unless="${#lists.isEmpty(evenements)}" href="#evenements" class="rounded-full bg-white/20 px-4 py-1.5 ring-1 ring-white/30 backdrop-blur transition hover:bg-white/30">🎉 Événements</a>
+            <!-- ===== En-tête ===== -->
+            <header class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-emerald-500 to-teal-500 p-8 text-white shadow-xl shadow-emerald-900/10 sm:p-10">
+                <div class="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10"></div>
+                <div class="pointer-events-none absolute -bottom-20 right-24 h-48 w-48 rounded-full bg-white/10"></div>
+
+                <div class="relative">
+                    <h1 class="text-3xl font-bold sm:text-4xl">Activités</h1>
+                    <p class="mt-2 max-w-xl text-emerald-50">Sports, parcs, commerces et événements autour de vous.</p>
+
+                    <div class="mt-6 flex flex-wrap gap-2 text-sm font-medium">
+                        <a th:unless="${#lists.isEmpty(sports)}" href="#sports" class="rounded-full bg-white/20 px-4 py-1.5 ring-1 ring-white/30 backdrop-blur transition hover:bg-white/30">🏃 Sports</a>
+                        <a th:unless="${#lists.isEmpty(parcs)}" href="#parcs" class="rounded-full bg-white/20 px-4 py-1.5 ring-1 ring-white/30 backdrop-blur transition hover:bg-white/30">🌳 Parcs</a>
+                        <a th:unless="${#lists.isEmpty(magasins)}" href="#magasins" class="rounded-full bg-white/20 px-4 py-1.5 ring-1 ring-white/30 backdrop-blur transition hover:bg-white/30">🛍️ Magasins</a>
+                        <a th:unless="${#lists.isEmpty(evenements)}" href="#evenements" class="rounded-full bg-white/20 px-4 py-1.5 ring-1 ring-white/30 backdrop-blur transition hover:bg-white/30">🎉 Événements</a>
+                    </div>
                 </div>
+            </header>
+
+            <!-- Message d'erreur -->
+            <p th:if="${param.error}" th:text="${param.error}"
+                class="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700"></p>
+
+            <!-- Aucune activité -->
+            <div th:if="${#lists.isEmpty(sports) and #lists.isEmpty(parcs) and #lists.isEmpty(magasins) and #lists.isEmpty(evenements)}"
+                class="mt-8 rounded-2xl bg-white p-10 text-center shadow-sm ring-1 ring-slate-100">
+                <p class="text-4xl">🍃</p>
+                <p class="mt-3 font-medium text-slate-700">Aucune activité pour le moment.</p>
             </div>
-        </header>
 
-        <!-- Message d'erreur (ex. activité introuvable) -->
-        <p th:if="${param.error}" th:text="${param.error}"
-            class="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700"></p>
+            <!-- ===== Sports ===== -->
+            <section id="sports" th:unless="${#lists.isEmpty(sports)}" class="mt-10 scroll-mt-24">
+                <h2 class="mb-5 flex items-center gap-3 text-xl font-semibold text-slate-900">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-lg shadow-sm">🏃</span>
+                    Sports
+                </h2>
+                <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    <a th:each="a, iter : ${sports}"
+                        th:href="@{/activites/{id}(id=${a.id})}"
+                        th:with="rue=${a.adresse == null ? '' : #strings.trim(((a.adresse.numero != null and #strings.toString(a.adresse.numero) != '0') ? a.adresse.numero + ' ' : '') + (a.adresse.voie ?: ''))}"
+                        property="itemListElement" typeof="ListItem"
+                        class="group flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-1 hover:shadow-lg">
 
-        <!-- Aucune activité -->
-        <div th:if="${#lists.isEmpty(sports) and #lists.isEmpty(parcs) and #lists.isEmpty(magasins) and #lists.isEmpty(evenements)}"
-            class="mt-8 rounded-2xl bg-white p-10 text-center shadow-sm ring-1 ring-slate-100">
-            <p class="text-4xl">🍃</p>
-            <p class="mt-3 font-medium text-slate-700">Aucune activité pour le moment.</p>
-        </div>
+                        <meta property="position" th:content="${iter.count}"/>
 
-        <!-- ===== Sports ===== -->
-        <section id="sports" th:unless="${#lists.isEmpty(sports)}" class="mt-10 scroll-mt-24">
-            <h2 class="mb-5 flex items-center gap-3 text-xl font-semibold text-slate-900">
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-lg shadow-sm">🏃</span>
-                Sports
-            </h2>
-            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                <a th:each="a : ${sports}" th:href="@{/activites/{id}(id=${a.id})}"
-                    th:with="rue=${a.adresse == null ? '' : #strings.trim(((a.adresse.numero != null and #strings.toString(a.adresse.numero) != '0') ? a.adresse.numero + ' ' : '') + (a.adresse.voie ?: ''))}"
-                    class="group flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-1 hover:shadow-lg">
-                    <p th:if="${a.secteur != null}" class="text-xs font-semibold uppercase tracking-wide text-emerald-700" th:text="${a.secteur.nom}">Secteur</p>
-                    <h3 class="mt-1 text-lg font-semibold text-slate-900 group-hover:text-emerald-700" th:text="${a.nom}">Nom</h3>
-                    <p th:if="${a.adresse != null}" class="mt-2 flex items-center gap-1.5 text-sm text-slate-500">
-                        <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                        <span th:text="${#strings.isEmpty(rue) ? a.adresse.ville : rue + ', ' + a.adresse.ville}">Adresse</span>
-                    </p>
-                    <p th:unless="${#strings.isEmpty(a.description)}" class="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-600" th:text="${a.description}">Description</p>
-                    <div class="mt-auto flex items-center justify-between gap-3 pt-4">
-                        <p th:unless="${#strings.isEmpty(a.horaires)}" class="flex items-center gap-1.5 text-sm font-medium text-emerald-700">
-                            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            <span class="line-clamp-1" th:text="${a.horaires}">Horaires</span>
-                        </p>
-                        <span class="ml-auto text-sm font-medium text-emerald-600 opacity-0 transition group-hover:opacity-100">Voir →</span>
-                    </div>
-                </a>
-            </div>
-        </section>
+                        <div property="item" typeof="SportsActivityLocation">
+                            <meta property="url" th:content="@{/activites/{id}(id=${a.id})}"/>
+                            <meta th:if="${a.telephone != null}" property="telephone" th:content="${a.telephone}"/>
+                            <meta th:if="${a.horaires != null}" property="openingHours" th:content="${a.horaires}"/>
 
-        <!-- ===== Parcs ===== -->
-        <section id="parcs" th:unless="${#lists.isEmpty(parcs)}" class="mt-10 scroll-mt-24">
-            <h2 class="mb-5 flex items-center gap-3 text-xl font-semibold text-slate-900">
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-lg shadow-sm">🌳</span>
-                Parcs
-            </h2>
-            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                <a th:each="a : ${parcs}" th:href="@{/activites/{id}(id=${a.id})}"
-                    th:with="rue=${a.adresse == null ? '' : #strings.trim(((a.adresse.numero != null and #strings.toString(a.adresse.numero) != '0') ? a.adresse.numero + ' ' : '') + (a.adresse.voie ?: ''))}"
-                    class="group flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-1 hover:shadow-lg">
-                    <p th:if="${a.secteur != null}" class="text-xs font-semibold uppercase tracking-wide text-emerald-700" th:text="${a.secteur.nom}">Secteur</p>
-                    <h3 class="mt-1 text-lg font-semibold text-slate-900 group-hover:text-emerald-700" th:text="${a.nom}">Nom</h3>
-                    <p th:if="${a.adresse != null}" class="mt-2 flex items-center gap-1.5 text-sm text-slate-500">
-                        <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                        <span th:text="${#strings.isEmpty(rue) ? a.adresse.ville : rue + ', ' + a.adresse.ville}">Adresse</span>
-                    </p>
-                    <p th:unless="${#strings.isEmpty(a.description)}" class="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-600" th:text="${a.description}">Description</p>
-                    <ul th:if="${a.parc != null}" class="mt-4 flex flex-wrap gap-2 text-xs font-medium">
-                        <li th:if="${a.parc.parcEnfant == true}" class="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700 ring-1 ring-emerald-100">🛝 Jeux enfants</li>
-                        <li th:if="${a.parc.dispositifSportif == true}" class="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700 ring-1 ring-emerald-100">🏋️ Sport</li>
-                        <li th:if="${a.parc.animauxAutorises == true}" class="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700 ring-1 ring-emerald-100">🐕 Animaux</li>
-                        <li th:if="${a.parc.pointDEau == true}" class="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700 ring-1 ring-emerald-100">💧 Point d'eau</li>
-                    </ul>
-                    <div class="mt-auto flex items-center justify-between gap-3 pt-4">
-                        <p th:unless="${#strings.isEmpty(a.horaires)}" class="flex items-center gap-1.5 text-sm font-medium text-emerald-700">
-                            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            <span class="line-clamp-1" th:text="${a.horaires}">Horaires</span>
-                        </p>
-                        <span class="ml-auto text-sm font-medium text-emerald-600 opacity-0 transition group-hover:opacity-100">Voir →</span>
-                    </div>
-                </a>
-            </div>
-        </section>
-
-        <!-- ===== Magasins ===== -->
-        <section id="magasins" th:unless="${#lists.isEmpty(magasins)}" class="mt-10 scroll-mt-24">
-            <h2 class="mb-5 flex items-center gap-3 text-xl font-semibold text-slate-900">
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-lg shadow-sm">🛍️</span>
-                Magasins
-            </h2>
-            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                <a th:each="a : ${magasins}" th:href="@{/activites/{id}(id=${a.id})}"
-                    th:with="rue=${a.adresse == null ? '' : #strings.trim(((a.adresse.numero != null and #strings.toString(a.adresse.numero) != '0') ? a.adresse.numero + ' ' : '') + (a.adresse.voie ?: ''))}"
-                    class="group flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-1 hover:shadow-lg">
-                    <div class="flex items-start justify-between gap-3">
-                        <p th:if="${a.secteur != null}" class="text-xs font-semibold uppercase tracking-wide text-emerald-700" th:text="${a.secteur.nom}">Secteur</p>
-                        <span th:if="${a.magasin != null and a.magasin.type != null}" class="ml-auto shrink-0 rounded-full bg-slate-100 px-3 py-0.5 text-xs font-medium text-slate-600" th:text="${a.magasin.type}">Type</span>
-                    </div>
-                    <h3 class="mt-1 text-lg font-semibold text-slate-900 group-hover:text-emerald-700" th:text="${a.nom}">Nom</h3>
-                    <p th:if="${a.adresse != null}" class="mt-2 flex items-center gap-1.5 text-sm text-slate-500">
-                        <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                        <span th:text="${#strings.isEmpty(rue) ? a.adresse.ville : rue + ', ' + a.adresse.ville}">Adresse</span>
-                    </p>
-                    <p th:unless="${#strings.isEmpty(a.description)}" class="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-600" th:text="${a.description}">Description</p>
-                    <div class="mt-auto flex items-center justify-between gap-3 pt-4">
-                        <p th:unless="${#strings.isEmpty(a.horaires)}" class="flex items-center gap-1.5 text-sm font-medium text-emerald-700">
-                            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            <span class="line-clamp-1" th:text="${a.horaires}">Horaires</span>
-                        </p>
-                        <span class="ml-auto text-sm font-medium text-emerald-600 opacity-0 transition group-hover:opacity-100">Voir →</span>
-                    </div>
-                </a>
-            </div>
-        </section>
-
-        <!-- ===== Événements ===== -->
-        <section id="evenements" th:unless="${#lists.isEmpty(evenements)}" class="mt-10 scroll-mt-24">
-            <h2 class="mb-5 flex items-center gap-3 text-xl font-semibold text-slate-900">
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-lg shadow-sm">🎉</span>
-                Événements
-            </h2>
-            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                <a th:each="a : ${evenements}" th:href="@{/activites/{id}(id=${a.id})}"
-                    th:with="gratuit=${a.evenement.prix == null or a.evenement.prix == 0}"
-                    class="group flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-1 hover:shadow-lg">
-                    <div class="flex items-start justify-between gap-3">
-                        <div>
                             <p th:if="${a.secteur != null}" class="text-xs font-semibold uppercase tracking-wide text-emerald-700" th:text="${a.secteur.nom}">Secteur</p>
-                            <h3 class="mt-1 text-lg font-semibold text-slate-900 group-hover:text-emerald-700" th:text="${a.nom}">Nom</h3>
+                            <h3 property="name" class="mt-1 text-lg font-semibold text-slate-900 group-hover:text-emerald-700" th:text="${a.nom}">Nom</h3>
+
+                            <div th:if="${a.adresse != null}" property="address" typeof="PostalAddress" class="mt-2 flex items-center gap-1.5 text-sm text-slate-500">
+                                <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                <span>
+                                    <span th:text="${#strings.isEmpty(rue) ? a.adresse.ville : rue + ', ' + a.adresse.ville}">
+                                        Adresse
+                                    </span>
+                                    <meta property="addressLocality" th:content="${a.adresse.ville}"/>
+                                    <meta th:if="${!#strings.isEmpty(rue)}" property="streetAddress" th:content="${rue}"/>
+                                    <meta property="addressCountry" content="FR"/>
+                                </span>
+                            </div>
+
+                            <p th:unless="${#strings.isEmpty(a.description)}" property="description" class="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-600" th:text="${a.description}">Description</p>
+
+                            <div class="mt-auto flex items-center justify-between gap-3 pt-4">
+                                <p th:unless="${#strings.isEmpty(a.horaires)}" class="flex items-center gap-1.5 text-sm font-medium text-emerald-700">
+                                    <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    <span class="line-clamp-1" th:text="${a.horaires}">Horaires</span>
+                                </p>
+                                <span class="ml-auto text-sm font-medium text-emerald-600 opacity-0 transition group-hover:opacity-100">Voir →</span>
+                            </div>
                         </div>
-                        <span th:if="${gratuit}" class="shrink-0 rounded-full bg-emerald-100 px-3 py-1 text-sm font-bold text-emerald-700">Gratuit</span>
-                        <span th:unless="${gratuit}" class="shrink-0 whitespace-nowrap rounded-full bg-slate-900 px-3 py-1 text-sm font-bold text-white" th:text="|${a.evenement.prix} €|">0 €</span>
-                    </div>
-                    <p th:if="${a.evenement.type != null}" class="mt-2 text-sm text-slate-500" th:text="${a.evenement.type}">Type</p>
-                    <p th:if="${a.evenement.dateDebut != null}" class="mt-3 inline-flex w-fit items-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-1.5 text-sm font-medium text-emerald-700">
-                        <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                        <span th:if="${a.evenement.dateFin != null}"
-                            th:text="|Du ${#temporals.format(a.evenement.dateDebut, 'dd/MM/yyyy')} au ${#temporals.format(a.evenement.dateFin, 'dd/MM/yyyy')}|">Dates</span>
-                        <span th:unless="${a.evenement.dateFin != null}"
-                            th:text="|Le ${#temporals.format(a.evenement.dateDebut, 'dd/MM/yyyy')}|">Date</span>
-                    </p>
-                    <p th:unless="${#strings.isEmpty(a.description)}" class="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-600" th:text="${a.description}">Description</p>
-                    <span class="mt-auto pt-4 text-right text-sm font-medium text-emerald-600 opacity-0 transition group-hover:opacity-100">Voir →</span>
-                </a>
-            </div>
-        </section>
+                    </a>
+                </div>
+            </section>
+
+            <!-- ===== Parcs ===== -->
+            <section id="parcs" th:unless="${#lists.isEmpty(parcs)}" class="mt-10 scroll-mt-24">
+                <h2 class="mb-5 flex items-center gap-3 text-xl font-semibold text-slate-900">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-lg shadow-sm">🌳</span>
+                    Parcs
+                </h2>
+                <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    <a th:each="a, iter : ${parcs}"
+                        th:href="@{/activites/{id}(id=${a.id})}"
+                        th:with="rue=${a.adresse == null ? '' : #strings.trim(((a.adresse.numero != null and #strings.toString(a.adresse.numero) != '0') ? a.adresse.numero + ' ' : '') + (a.adresse.voie ?: ''))}"
+                        property="itemListElement" typeof="ListItem"
+                        class="group flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-1 hover:shadow-lg">
+
+                        <meta property="position" th:content="${#lists.size(sports) + iter.count}"/>
+
+                        <div property="item" typeof="Park">
+                            <meta property="url" th:content="@{/activites/{id}(id=${a.id})}"/>
+                            <meta th:if="${a.telephone != null}" property="telephone" th:content="${a.telephone}"/>
+                            <meta th:if="${a.horaires != null}" property="openingHours" th:content="${a.horaires}"/>
+
+                            <p th:if="${a.secteur != null}" class="text-xs font-semibold uppercase tracking-wide text-emerald-700" th:text="${a.secteur.nom}">Secteur</p>
+                            <h3 property="name" class="mt-1 text-lg font-semibold text-slate-900 group-hover:text-emerald-700" th:text="${a.nom}">Nom</h3>
+
+                            <div th:if="${a.adresse != null}" property="address" typeof="PostalAddress" class="mt-2 flex items-center gap-1.5 text-sm text-slate-500">
+                                <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                <span>
+                                    <span th:text="${#strings.isEmpty(rue) ? a.adresse.ville : rue + ', ' + a.adresse.ville}">
+                                        Adresse
+                                    </span>
+                                    <meta property="addressLocality" th:content="${a.adresse.ville}"/>
+                                    <meta th:if="${!#strings.isEmpty(rue)}" property="streetAddress" th:content="${rue}"/>
+                                    <meta property="addressCountry" content="FR"/>
+                                </span>
+                            </div>
+
+                            <p th:unless="${#strings.isEmpty(a.description)}" property="description" class="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-600" th:text="${a.description}">Description</p>
+
+                            <div th:if="${a.parc != null}">
+                                <div th:if="${a.parc.parcEnfant == true}" property="amenityFeature" typeof="LocationFeatureSpecification">
+                                    <meta property="name" content="Jeux pour enfants"/>
+                                    <meta property="value" content="true"/>
+                                </div>
+                                <div th:if="${a.parc.dispositifSportif == true}" property="amenityFeature" typeof="LocationFeatureSpecification">
+                                    <meta property="name" content="Équipements sportifs"/>
+                                    <meta property="value" content="true"/>
+                                </div>
+                                <div th:if="${a.parc.animauxAutorises == true}" property="amenityFeature" typeof="LocationFeatureSpecification">
+                                    <meta property="name" content="Animaux autorisés"/>
+                                    <meta property="value" content="true"/>
+                                </div>
+                                <div th:if="${a.parc.pointDEau == true}" property="amenityFeature" typeof="LocationFeatureSpecification">
+                                    <meta property="name" content="Point d'eau"/>
+                                    <meta property="value" content="true"/>
+                                </div>
+                            </div>
+
+                            <ul th:if="${a.parc != null}" class="mt-4 flex flex-wrap gap-2 text-xs font-medium">
+                                <li th:if="${a.parc.parcEnfant == true}" class="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700 ring-1 ring-emerald-100">🛝 Jeux enfants</li>
+                                <li th:if="${a.parc.dispositifSportif == true}" class="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700 ring-1 ring-emerald-100">🏋️ Sport</li>
+                                <li th:if="${a.parc.animauxAutorises == true}" class="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700 ring-1 ring-emerald-100">🐕 Animaux</li>
+                                <li th:if="${a.parc.pointDEau == true}" class="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700 ring-1 ring-emerald-100">💧 Point d'eau</li>
+                            </ul>
+
+                            <div class="mt-auto flex items-center justify-between gap-3 pt-4">
+                                <p th:unless="${#strings.isEmpty(a.horaires)}" class="flex items-center gap-1.5 text-sm font-medium text-emerald-700">
+                                    <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    <span class="line-clamp-1" th:text="${a.horaires}">Horaires</span>
+                                </p>
+                                <span class="ml-auto text-sm font-medium text-emerald-600 opacity-0 transition group-hover:opacity-100">Voir →</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- ===== Magasins ===== -->
+            <section id="magasins" th:unless="${#lists.isEmpty(magasins)}" class="mt-10 scroll-mt-24">
+                <h2 class="mb-5 flex items-center gap-3 text-xl font-semibold text-slate-900">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-lg shadow-sm">🛍️</span>
+                    Magasins
+                </h2>
+                <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    <a th:each="a, iter : ${magasins}"
+                        th:href="@{/activites/{id}(id=${a.id})}"
+                        th:with="rue=${a.adresse == null ? '' : #strings.trim(((a.adresse.numero != null and #strings.toString(a.adresse.numero) != '0') ? a.adresse.numero + ' ' : '') + (a.adresse.voie ?: ''))}"
+                        property="itemListElement" typeof="ListItem"
+                        class="group flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-1 hover:shadow-lg">
+
+                        <meta property="position" th:content="${#lists.size(sports) + #lists.size(parcs) + iter.count}"/>
+
+                        <div property="item" typeof="Store">
+                            <meta property="url" th:content="@{/activites/{id}(id=${a.id})}"/>
+                            <meta th:if="${a.telephone != null}" property="telephone" th:content="${a.telephone}"/>
+                            <meta th:if="${a.horaires != null}" property="openingHours" th:content="${a.horaires}"/>
+
+                            <div class="flex items-start justify-between gap-3">
+                                <p th:if="${a.secteur != null}" class="text-xs font-semibold uppercase tracking-wide text-emerald-700" th:text="${a.secteur.nom}">Secteur</p>
+                                <span th:if="${a.magasin != null and a.magasin.type != null}" class="ml-auto shrink-0 rounded-full bg-slate-100 px-3 py-0.5 text-xs font-medium text-slate-600" th:text="${a.magasin.type}">Type</span>
+                            </div>
+                            <h3 property="name" class="mt-1 text-lg font-semibold text-slate-900 group-hover:text-emerald-700" th:text="${a.nom}">Nom</h3>
+
+                            <meta th:if="${a.magasin != null and a.magasin.type != null}"
+                                  property="additionalType" th:content="${a.magasin.type}"/>
+
+                            <div th:if="${a.adresse != null}" property="address" typeof="PostalAddress" class="mt-2 flex items-center gap-1.5 text-sm text-slate-500">
+                                <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                <span>
+                                    <span th:text="${#strings.isEmpty(rue) ? a.adresse.ville : rue + ', ' + a.adresse.ville}">
+                                        Adresse
+                                    </span>
+                                    <meta property="addressLocality" th:content="${a.adresse.ville}"/>
+                                    <meta th:if="${!#strings.isEmpty(rue)}" property="streetAddress" th:content="${rue}"/>
+                                    <meta property="addressCountry" content="FR"/>
+                                </span>
+                            </div>
+
+                            <p th:unless="${#strings.isEmpty(a.description)}" property="description" class="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-600" th:text="${a.description}">Description</p>
+
+                            <div class="mt-auto flex items-center justify-between gap-3 pt-4">
+                                <p th:unless="${#strings.isEmpty(a.horaires)}" class="flex items-center gap-1.5 text-sm font-medium text-emerald-700">
+                                    <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    <span class="line-clamp-1" th:text="${a.horaires}">Horaires</span>
+                                </p>
+                                <span class="ml-auto text-sm font-medium text-emerald-600 opacity-0 transition group-hover:opacity-100">Voir →</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- ===== Événements ===== -->
+            <section id="evenements" th:unless="${#lists.isEmpty(evenements)}" class="mt-10 scroll-mt-24">
+                <h2 class="mb-5 flex items-center gap-3 text-xl font-semibold text-slate-900">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-lg shadow-sm">🎉</span>
+                    Événements
+                </h2>
+                <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    <a th:each="a, iter : ${evenements}"
+                        th:href="@{/activites/{id}(id=${a.id})}"
+                        th:with="gratuit=${a.evenement.prix == null or a.evenement.prix == 0}"
+                        property="itemListElement" typeof="ListItem"
+                        class="group flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-1 hover:shadow-lg">
+
+                        <meta property="position" th:content="${#lists.size(sports) + #lists.size(parcs) + #lists.size(magasins) + iter.count}"/>
+
+                        <div property="item" typeof="Event">
+                            <meta property="url" th:content="@{/activites/{id}(id=${a.id})}"/>
+
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <p th:if="${a.secteur != null}" class="text-xs font-semibold uppercase tracking-wide text-emerald-700" th:text="${a.secteur.nom}">Secteur</p>
+                                    <h3 property="name" class="mt-1 text-lg font-semibold text-slate-900 group-hover:text-emerald-700" th:text="${a.nom}">Nom</h3>
+                                </div>
+                                <span th:if="${gratuit}" class="shrink-0 rounded-full bg-emerald-100 px-3 py-1 text-sm font-bold text-emerald-700">Gratuit</span>
+                                <span th:unless="${gratuit}" class="shrink-0 whitespace-nowrap rounded-full bg-slate-900 px-3 py-1 text-sm font-bold text-white" th:text="|${a.evenement.prix} €|">0 €</span>
+                            </div>
+
+                            <p th:if="${a.evenement.type != null}" class="mt-2 text-sm text-slate-500" th:text="${a.evenement.type}">Type</p>
+
+                            <meta th:if="${a.evenement.type != null}" property="description" th:content="${a.evenement.type}"/>
+
+                            <div th:if="${a.adresse != null}"
+                                 property="location" typeof="Place">
+                                <div property="address" typeof="PostalAddress">
+                                    <meta th:if="${a.adresse.numero != null and #strings.toString(a.adresse.numero) != '0'}"
+                                          property="streetAddress"
+                                          th:content="${a.adresse.numero + ' ' + (a.adresse.voie ?: '')}"/>
+                                    <meta th:if="${a.adresse.ville != null}"
+                                          property="addressLocality"
+                                          th:content="${a.adresse.ville}"/>
+                                </div>
+                            </div>
+
+                            <meta th:if="${a.evenement.dateDebut != null}"
+                                  property="startDate"
+                                  th:content="${a.evenement.dateDebut}"/>
+
+                            <meta th:if="${a.evenement.dateFin != null}"
+                                  property="endDate"
+                                  th:content="${a.evenement.dateFin}"/>
+
+                            <meta th:if="${a.evenement.dateDebut != null}"
+                                  property="eventStatus"
+                                  content="https://schema.org/EventScheduled"/>
+
+                            <div th:if="${a.evenement.prix != null and a.evenement.prix > 0}"
+                                 property="offers" typeof="Offer">
+                                <meta property="price" th:content="${a.evenement.prix}"/>
+                                <meta property="priceCurrency" content="EUR"/>
+                                <meta property="availability" content="https://schema.org/InStock"/>
+                            </div>
+
+                            <div th:if="${a.evenement.dateDebut != null}" class="mt-3 inline-flex w-fit items-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-1.5 text-sm font-medium text-emerald-700">
+                                <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                <span th:if="${a.evenement.dateFin != null}"
+                                    th:text="|Du ${#temporals.format(a.evenement.dateDebut, 'dd/MM/yyyy')} au ${#temporals.format(a.evenement.dateFin, 'dd/MM/yyyy')}|">Dates</span>
+                                <span th:unless="${a.evenement.dateFin != null}"
+                                    th:text="|Le ${#temporals.format(a.evenement.dateDebut, 'dd/MM/yyyy')}|">Date</span>
+                            </div>
+
+                            <p th:unless="${#strings.isEmpty(a.description)}" property="description" class="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-600" th:text="${a.description}">Description</p>
+
+                            <span class="mt-auto pt-4 text-right text-sm font-medium text-emerald-600 opacity-0 transition group-hover:opacity-100">Voir →</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+
+        </div><!-- Fin de mainEntity / ItemList -->
 
         <!-- ===== Pagination ===== -->
         <nav th:if="${totalPages > 1}" aria-label="Pagination" class="mt-12 flex justify-center">
