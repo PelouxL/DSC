@@ -23,6 +23,7 @@ public class WebSecu {
 
         http
             .authorizeHttpRequests(auth -> auth
+                .requestMatchers(mvc.matcher("/admin/**")).hasRole("ADMIN")
                 // Pages publiques
                 .requestMatchers(
                     mvc.matcher("/"), 

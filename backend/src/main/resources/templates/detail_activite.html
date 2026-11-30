@@ -44,6 +44,11 @@
         <!-- Titre + catégorie + adresse -->
         <div class="mt-4">
             <h1 class="text-3xl font-bold text-slate-900" th:text="${activite.nom}">Nom</h1>
+            <a sec:authorize="hasRole('ADMIN')"
+               th:href="@{/admin/activites/{id}/modifier(id=${activite.id})}"
+               class="mt-2 inline-block rounded-full bg-emerald-600 px-4 py-2 text-sm text-white hover:bg-emerald-700">
+                Modifier
+            </a>
             <p class="mt-1 text-slate-500">
                 <span th:if="${sport != null}">Sport</span>
                 <span th:if="${parc != null}">Parc</span>

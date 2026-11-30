@@ -35,6 +35,10 @@ public class Adherent {
 
     String mdp;
 
+
+    @Column(nullable = false)
+    String role = "USER";
+
     BigDecimal note;
 
     public Adherent() {}

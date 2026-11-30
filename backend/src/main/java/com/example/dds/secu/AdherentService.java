@@ -32,7 +32,7 @@ public class AdherentService implements UserDetailsService {
         }
         Adherent a = opt.get();
 
-        List<GrantedAuthority> authorities = AuthorityUtils.createAuthorityList("ROLE_USER");
+        List<GrantedAuthority> authorities = AuthorityUtils.createAuthorityList("ROLE_" + a.getRole());
         
         return new org.springframework.security.core.userdetails.User(
             a.getEmail(),
