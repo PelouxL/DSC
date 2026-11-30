@@ -71,6 +71,11 @@ public class LogementController {
         return "creeLogement";
     }
 
+    @GetMapping("/formLogement")
+    public String afficherFormulaireManuel() {
+        return "formLogement";
+    }
+
     // Réceptionne les données quand l'utilisateur clique sur "Valider"
     @PostMapping("/ajouter-logement")
     public String traiterNouveauLogement(@RequestParam("description") String description, Model model) {
@@ -420,8 +425,7 @@ public class LogementController {
             @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
             Authentication authentication,
             Model model
-    ) { 
-        // Vérification de l'existence et récuperation des infos du propriétaire
+    ) {
         if (authentication == null || !authentication.isAuthenticated()
                 || "anonymousUser".equals(authentication.getPrincipal())) {
             return "redirect:/formConnexion";
@@ -432,11 +436,43 @@ public class LogementController {
             return "redirect:/formConnexion";
         }
 
-        // Verification de l'adresse et recupération
+        // Nettoyage des champs dépendants avant validation
+        if (!Boolean.TRUE.equals(logement.getPiscine())) {
+            logement.setPiscine(false);
+            logement.setPiscineCouverte(null);
+            logement.setPiscineType(null);
+            logement.setPiscineNettoyage(null);
+        } else {
+            logement.setPiscineCouverte(Boolean.TRUE.equals(logement.getPiscineCouverte()));
+            logement.setPiscineType(nettoyerTexte(logement.getPiscineType()));
+            logement.setPiscineNettoyage(nettoyerTexte(logement.getPiscineNettoyage()));
+        }
+
+        if (!Boolean.TRUE.equals(logement.getGarage())) {
+            logement.setGarage(false);
+            logement.setGarageHauteur(null);
+        }
+
+        logement.setNom(nettoyerTexte(logement.getNom()));
+        logement.setType(nettoyerTexte(logement.getType()));
+        logement.setDescription(nettoyerTexte(logement.getDescription()));
+        logement.setClimatisation(nettoyerTexte(logement.getClimatisation()));
+        logement.setChauffage(nettoyerTexte(logement.getChauffage()));
+        logement.setExposition(nettoyerTexte(logement.getExposition()));
+
+        // Validation métier, SQL ENUM et DTD
+        String erreurValidation = validerLogement(logement, numVoie, voie, codePostal, ville);
+        if (erreurValidation != null) {
+            model.addAttribute("logement", convertirEnMapFormulaire(logement, numVoie, voie, codePostal, ville));
+            model.addAttribute("erreur", erreurValidation);
+            return "formLogement";
+        }
+
+        // Vérification de l'adresse
         Integer numeroFinal = numVoie != null ? numVoie : 0;
-        String voieFinale = voie != null ? voie.trim() : "";
-        String cpFinal = codePostal != null ? codePostal.trim() : "";
-        String villeFinale = ville != null ? ville.trim() : "";
+        String voieFinale = voie.trim();
+        String cpFinal = codePostal.trim();
+        String villeFinale = ville.trim();
 
         Adresse adresse = adresseRepo
                 .findByNumeroAndVoieIgnoreCaseAndCodePostalAndVilleIgnoreCase(
@@ -450,29 +486,24 @@ public class LogementController {
                     nouvelle.setVille(villeFinale);
                     return nouvelle;
                 });
-        
-        // Verification de doublon pour le logement si doublon renvoi sur le form
-        if (adresse.getId() != null && repo.existsByAdresse(adresse)) {
-            Map<String, Object> donneesFormulaire = new HashMap<>();
-            donneesFormulaire.put("nom", logement.getNom());
-            donneesFormulaire.put("montant_par_nuit", logement.getMontantParNuit());
-            donneesFormulaire.put("type", logement.getType());
-            donneesFormulaire.put("nb_etages", logement.getNbEtages());
-            donneesFormulaire.put("surface_habitable", logement.getSurfaceHabitable());
-            donneesFormulaire.put("surface_totale", logement.getSurfaceTotale());
-            donneesFormulaire.put("distance_route", logement.getDistanceRoute());
-            donneesFormulaire.put("nb_lits_simples", logement.getNbLitSimple());
-            donneesFormulaire.put("nb_lits_doubles", logement.getNbLitDouble());
-            donneesFormulaire.put("adresse", Arrays.asList(
-                    numVoie,
-                    voieFinale,
-                    cpFinal,
-                    villeFinale
-            ));
 
-            model.addAttribute("logement", donneesFormulaire);
+        // Vérification de doublon d'adresse
+        if (adresse.getId() != null && repo.existsByAdresse(adresse)) {
+            model.addAttribute("logement", convertirEnMapFormulaire(logement, numVoie, voie, codePostal, ville));
             model.addAttribute("erreur", "Un logement est déjà enregistré à cette adresse.");
             return "formLogement";
+        }
+
+        // Enregistrement de la photo optionnelle
+        if (imageFile != null && !imageFile.isEmpty()) {
+            try {
+                String imageUrl = imageStorageService.enregistrerImageLogement(imageFile);
+                logement.setImageUrl(imageUrl);
+            } catch (IllegalArgumentException | IOException e) {
+                model.addAttribute("logement", convertirEnMapFormulaire(logement, numVoie, voie, codePostal, ville));
+                model.addAttribute("erreur", e.getMessage());
+                return "formLogement";
+            }
         }
 
         logement.setAdresse(adresse);
@@ -482,18 +513,42 @@ public class LogementController {
             logement.setSecteurId(1);
         }
 
-        if (imageFile != null && !imageFile.isEmpty()) {
-            try {
-                String imageUrl = imageStorageService.enregistrerImageLogement(imageFile);
-                logement.setImageUrl(imageUrl);
-            } catch (IllegalArgumentException | IOException e) {
-                model.addAttribute("erreur", e.getMessage());
-                return "formLogement";
-            }
-        }
-
         repo.save(logement);
-
         return "redirect:/logement";
+    }
+
+    private Map<String, Object> convertirEnMapFormulaire(
+            Logement l, Integer numVoie, String voie, String codePostal, String ville) {
+        Map<String, Object> map = new HashMap<>();
+        map.put("nom", l.getNom());
+        map.put("description", l.getDescription());
+        map.put("montant_par_nuit", l.getMontantParNuit());
+        map.put("type", l.getType());
+        map.put("nb_etages", l.getNbEtages());
+        map.put("surface_habitable", l.getSurfaceHabitable());
+        map.put("surface_totale", l.getSurfaceTotale());
+        map.put("distance_route", l.getDistanceRoute());
+        map.put("nb_lits_simples", l.getNbLitSimple());
+        map.put("nb_lits_doubles", l.getNbLitDouble());
+        map.put("salle_de_bain_et_WC_separes", l.getSalleDeBainEtWcSepares());
+        map.put("animaux_autorises", l.getAnimauxAutorises());
+        map.put("aménagement_personne_a_mobilite_reduite", l.getAmenagementPersonneAMobiliteReduite());
+        map.put("television", l.getTelevision());
+        map.put("Wi-Fi", l.getWifi());
+        map.put("balcon", l.getBalcon());
+        map.put("climatisation", l.getClimatisation());
+        map.put("chauffage", l.getChauffage());
+        map.put("exposition", l.getExposition() != null
+                ? Arrays.asList(l.getExposition().split(",")) : null);
+        map.put("adresse", Arrays.asList(numVoie, voie, codePostal, ville));
+        map.put("piscine", Arrays.asList(
+                Boolean.TRUE.equals(l.getPiscine()),
+                Boolean.TRUE.equals(l.getPiscineCouverte()),
+                l.getPiscineType(),
+                l.getPiscineNettoyage()));
+        map.put("garage", Arrays.asList(
+                Boolean.TRUE.equals(l.getGarage()),
+                l.getGarageHauteur()));
+        return map;
     }
 }
