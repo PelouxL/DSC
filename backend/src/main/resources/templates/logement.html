@@ -18,20 +18,37 @@
                 AlloFraicheur
             </a>
             <ul class="flex flex-wrap items-center gap-1 text-sm font-medium text-slate-700">
-                <li><a th:href="@{/}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Accueil</a></li>
-                <li><a th:href="@{/profil}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Profil</a></li>
-                <li><a th:href="@{/info}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">À propos</a></li>
-                <li><a th:href="@{/logement}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Logements</a></li>
-                <li><a th:href="@{/activites}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Activités</a></li>
-                <li><a th:href="@{/creeLogement}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Ajouter un logement</a></li>
-                <li sec:authorize="!isAuthenticated()"><a th:href="@{/formConnexion}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se connecter</a></li>
+                <li><a th:href="@{/}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Accueil</a>
+                </li>
+                <li><a th:href="@{/profil}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Profil</a>
+                </li>
+                <li><a th:href="@{/info}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">À
+                        propos</a></li>
+                <li><a th:href="@{/logement}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Logements</a>
+                </li>
+                <li><a th:href="@{/activites}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Activités</a>
+                </li>
+                <li><a th:href="@{/creeLogement}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Ajouter un
+                        logement</a></li>
+                <li sec:authorize="!isAuthenticated()"><a th:href="@{/formConnexion}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se
+                        connecter</a></li>
                 <li sec:authorize="isAuthenticated()">
                     <form th:action="@{/logout}" method="post">
-                        <button type="submit" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se déconnecter</button>
+                        <button type="submit"
+                            class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se
+                            déconnecter</button>
                     </form>
                 </li>
                 <li sec:authorize="!isAuthenticated()">
-                    <a th:href="@{/formInscription}" class="rounded-full bg-emerald-600 px-4 py-2 text-white transition hover:bg-emerald-700">Inscription</a>
+                    <a th:href="@{/formInscription}"
+                        class="rounded-full bg-emerald-600 px-4 py-2 text-white transition hover:bg-emerald-700">Inscription</a>
                 </li>
             </ul>
         </div>
@@ -43,8 +60,7 @@
                 th:text="${enRecherche} ? 'Logements disponibles' : 'Tous les logements'">
                 Tous les logements
             </h1>
-            <span class="text-sm font-medium text-slate-600"
-                  th:text="|${totalElements} résultat(s)|">
+            <span class="text-sm font-medium text-slate-600" th:text="|${totalElements} résultat(s)|">
                 0 résultat(s)
             </span>
         </div>
@@ -53,55 +69,67 @@
             <input type="hidden" id="page-input" name="page" value="1">
 
             <!-- Barre principale (dates, voyageurs, prix, tri) -->
-            <div class="mb-8 w-full rounded-3xl bg-white p-5 shadow-lg shadow-emerald-900/5 xl:flex xl:items-end xl:gap-3 xl:rounded-full xl:px-7 xl:py-4">
+            <div
+                class="mb-8 w-full rounded-3xl bg-white p-5 shadow-lg shadow-emerald-900/5 xl:flex xl:items-end xl:gap-3 xl:rounded-full xl:px-7 xl:py-4">
                 <div class="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
                     <div class="min-w-0">
-                        <label for="date-debut" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Arrivée</label>
+                        <label for="date-debut"
+                            class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Arrivée</label>
                         <input type="date" id="date-debut" name="dateDebut" th:value="${filtre.dateDebut}"
-                               class="w-full min-w-0 rounded-full border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                            class="w-full min-w-0 rounded-full border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
                     </div>
 
                     <div class="min-w-0">
-                        <label for="date-fin" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Départ</label>
+                        <label for="date-fin"
+                            class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Départ</label>
                         <input type="date" id="date-fin" name="dateFin" th:value="${filtre.dateFin}"
-                               class="w-full min-w-0 rounded-full border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                            class="w-full min-w-0 rounded-full border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
                     </div>
 
                     <div class="min-w-0">
-                        <label for="voyageurs" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Voyageurs</label>
+                        <label for="voyageurs"
+                            class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Voyageurs</label>
                         <input type="number" id="voyageurs" name="voyageurs" min="1" placeholder="1"
-                               th:value="${filtre.voyageurs}"
-                               class="w-full min-w-0 rounded-full border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                            th:value="${filtre.voyageurs}"
+                            class="w-full min-w-0 rounded-full border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
                     </div>
 
                     <div class="min-w-0">
-                        <label for="prix-min" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Prix min (€)</label>
+                        <label for="prix-min"
+                            class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Prix min
+                            (€)</label>
                         <input type="number" id="prix-min" name="prixMin" min="0" placeholder="0"
-                               th:value="${filtre.prixMin}"
-                               class="w-full min-w-0 rounded-full border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                            th:value="${filtre.prixMin}"
+                            class="w-full min-w-0 rounded-full border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
                     </div>
 
                     <div class="min-w-0">
-                        <label for="prix-max" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Prix max (€)</label>
+                        <label for="prix-max"
+                            class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Prix max
+                            (€)</label>
                         <input type="number" id="prix-max" name="prixMax" min="0" placeholder="Max"
-                               th:value="${filtre.prixMax}"
-                               class="w-full min-w-0 rounded-full border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                            th:value="${filtre.prixMax}"
+                            class="w-full min-w-0 rounded-full border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
                     </div>
 
                     <div class="min-w-0">
-                        <label for="tri" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Trier par</label>
+                        <label for="tri"
+                            class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Trier
+                            par</label>
                         <select id="tri" name="tri"
-                                class="w-full min-w-0 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                            class="w-full min-w-0 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
                             <option value="" th:selected="${filtre.tri == null}">Par défaut</option>
                             <option value="prix_asc" th:selected="${filtre.tri == 'prix_asc'}">Prix croissant</option>
-                            <option value="prix_desc" th:selected="${filtre.tri == 'prix_desc'}">Prix décroissant</option>
-                            <option value="surface_desc" th:selected="${filtre.tri == 'surface_desc'}">Surface décroissante</option>
+                            <option value="prix_desc" th:selected="${filtre.tri == 'prix_desc'}">Prix décroissant
+                            </option>
+                            <option value="surface_desc" th:selected="${filtre.tri == 'surface_desc'}">Surface
+                                décroissante</option>
                         </select>
                     </div>
                 </div>
 
                 <button type="submit"
-                        class="mt-4 w-full shrink-0 rounded-full bg-emerald-600 px-7 py-2.5 text-sm font-semibold text-white shadow transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-200 xl:mt-0 xl:w-auto">
+                    class="mt-4 w-full shrink-0 rounded-full bg-emerald-600 px-7 py-2.5 text-sm font-semibold text-white shadow transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-200 xl:mt-0 xl:w-auto">
                     Rechercher
                 </button>
             </div>
@@ -114,7 +142,7 @@
                     <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
                         <h2 class="text-lg font-bold text-emerald-800">Filtres avancés</h2>
                         <a th:if="${enRecherche}" th:href="@{/logement}"
-                           class="text-xs font-semibold text-emerald-700 hover:underline">
+                            class="text-xs font-semibold text-emerald-700 hover:underline">
                             Réinitialiser
                         </a>
                     </div>
@@ -123,72 +151,101 @@
 
                         <!-- 1. Couchages & Dimensions -->
                         <div class="space-y-3">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Couchages & Surfaces</h3>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Couchages & Surfaces
+                            </h3>
                             <div class="grid grid-cols-2 gap-2">
                                 <div>
-                                    <label for="nbLitSimpleMin" class="mb-1 block text-xs font-medium text-slate-600">Lits simples min</label>
-                                    <input type="number" id="nbLitSimpleMin" name="nbLitSimpleMin" min="0" th:value="${filtre.nbLitSimpleMin}"
-                                           class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none">
+                                    <label for="nbLitSimpleMin"
+                                        class="mb-1 block text-xs font-medium text-slate-600">Lits simples min</label>
+                                    <input type="number" id="nbLitSimpleMin" name="nbLitSimpleMin" min="0"
+                                        th:value="${filtre.nbLitSimpleMin}"
+                                        class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none">
                                 </div>
                                 <div>
-                                    <label for="nbLitDoubleMin" class="mb-1 block text-xs font-medium text-slate-600">Lits doubles min</label>
-                                    <input type="number" id="nbLitDoubleMin" name="nbLitDoubleMin" min="0" th:value="${filtre.nbLitDoubleMin}"
-                                           class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none">
+                                    <label for="nbLitDoubleMin"
+                                        class="mb-1 block text-xs font-medium text-slate-600">Lits doubles min</label>
+                                    <input type="number" id="nbLitDoubleMin" name="nbLitDoubleMin" min="0"
+                                        th:value="${filtre.nbLitDoubleMin}"
+                                        class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none">
                                 </div>
                                 <div>
-                                    <label for="surfaceHabitableMin" class="mb-1 block text-xs font-medium text-slate-600">Surf. hab. min (m²)</label>
-                                    <input type="number" id="surfaceHabitableMin" name="surfaceHabitableMin" min="0" th:value="${filtre.surfaceHabitableMin}"
-                                           class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none">
+                                    <label for="surfaceHabitableMin"
+                                        class="mb-1 block text-xs font-medium text-slate-600">Surf. hab. min
+                                        (m²)</label>
+                                    <input type="number" id="surfaceHabitableMin" name="surfaceHabitableMin" min="0"
+                                        th:value="${filtre.surfaceHabitableMin}"
+                                        class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none">
                                 </div>
                                 <div>
-                                    <label for="surfaceTotaleMin" class="mb-1 block text-xs font-medium text-slate-600">Surf. tot. min (m²)</label>
-                                    <input type="number" id="surfaceTotaleMin" name="surfaceTotaleMin" min="0" th:value="${filtre.surfaceTotaleMin}"
-                                           class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none">
+                                    <label for="surfaceTotaleMin"
+                                        class="mb-1 block text-xs font-medium text-slate-600">Surf. tot. min
+                                        (m²)</label>
+                                    <input type="number" id="surfaceTotaleMin" name="surfaceTotaleMin" min="0"
+                                        th:value="${filtre.surfaceTotaleMin}"
+                                        class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none">
                                 </div>
                                 <div>
-                                    <label for="nbEtagesMax" class="mb-1 block text-xs font-medium text-slate-600">Étages max</label>
-                                    <input type="number" id="nbEtagesMax" name="nbEtagesMax" min="0" th:value="${filtre.nbEtagesMax}"
-                                           class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none">
+                                    <label for="nbEtagesMax"
+                                        class="mb-1 block text-xs font-medium text-slate-600">Étages max</label>
+                                    <input type="number" id="nbEtagesMax" name="nbEtagesMax" min="0"
+                                        th:value="${filtre.nbEtagesMax}"
+                                        class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none">
                                 </div>
                                 <div>
-                                    <label for="distanceRouteMax" class="mb-1 block text-xs font-medium text-slate-600">Dist. route max (m)</label>
-                                    <input type="number" id="distanceRouteMax" name="distanceRouteMax" min="0" th:value="${filtre.distanceRouteMax}"
-                                           class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none">
+                                    <label for="distanceRouteMax"
+                                        class="mb-1 block text-xs font-medium text-slate-600">Dist. route max
+                                        (m)</label>
+                                    <input type="number" id="distanceRouteMax" name="distanceRouteMax" min="0"
+                                        th:value="${filtre.distanceRouteMax}"
+                                        class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none">
                                 </div>
                             </div>
                             <div>
-                                <label for="exposition" class="mb-1 block text-xs font-medium text-slate-600">Exposition</label>
-                                <input type="text" id="exposition" name="exposition" th:value="${filtre.exposition}" placeholder="Sud, Ouest..."
-                                       class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none">
+                                <label for="exposition"
+                                    class="mb-1 block text-xs font-medium text-slate-600">Exposition</label>
+                                <input type="text" id="exposition" name="exposition" th:value="${filtre.exposition}"
+                                    placeholder="Sud, Ouest..."
+                                    class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none">
                             </div>
                         </div>
 
                         <!-- 2. Confort thermique -->
                         <div class="space-y-3 border-t border-slate-100 pt-4">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Fraîcheur & Chauffage</h3>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Fraîcheur & Chauffage
+                            </h3>
                             <div>
-                                <label for="climatisation" class="mb-1 block text-xs font-medium text-slate-600">Climatisation</label>
+                                <label for="climatisation"
+                                    class="mb-1 block text-xs font-medium text-slate-600">Climatisation</label>
                                 <select id="climatisation" name="climatisation"
-                                        class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none">
+                                    class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none">
                                     <option value="" th:selected="${filtre.climatisation == null}">Indifférent</option>
-                                    <option value="any" th:selected="${filtre.climatisation == 'any'}">Avec climatisation (toute)</option>
-                                    <option value="fixe" th:selected="${filtre.climatisation == 'fixe'}">Climatisation fixe</option>
-                                    <option value="mobile" th:selected="${filtre.climatisation == 'mobile'}">Climatisation mobile</option>
+                                    <option value="any" th:selected="${filtre.climatisation == 'any'}">Avec
+                                        climatisation (toute)</option>
+                                    <option value="fixe" th:selected="${filtre.climatisation == 'fixe'}">Climatisation
+                                        fixe</option>
+                                    <option value="mobile" th:selected="${filtre.climatisation == 'mobile'}">
+                                        Climatisation mobile</option>
                                 </select>
                             </div>
                             <div>
-                                <label for="chauffage" class="mb-1 block text-xs font-medium text-slate-600">Chauffage</label>
+                                <label for="chauffage"
+                                    class="mb-1 block text-xs font-medium text-slate-600">Chauffage</label>
                                 <select id="chauffage" name="chauffage"
-                                        class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none">
+                                    class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none">
                                     <option value="" th:selected="${filtre.chauffage == null}">Indifférent</option>
-                                    <option value="any" th:selected="${filtre.chauffage == 'any'}">Avec chauffage (tout)</option>
-                                    <option value="electrique" th:selected="${filtre.chauffage == 'electrique'}">Électrique</option>
+                                    <option value="any" th:selected="${filtre.chauffage == 'any'}">Avec chauffage (tout)
+                                    </option>
+                                    <option value="electrique" th:selected="${filtre.chauffage == 'electrique'}">
+                                        Électrique</option>
                                     <option value="gaz" th:selected="${filtre.chauffage == 'gaz'}">Gaz</option>
                                     <option value="fioul" th:selected="${filtre.chauffage == 'fioul'}">Fioul</option>
-                                    <option value="pompe a chaleur" th:selected="${filtre.chauffage == 'pompe a chaleur'}">Pompe à chaleur</option>
+                                    <option value="pompe a chaleur"
+                                        th:selected="${filtre.chauffage == 'pompe a chaleur'}">Pompe à chaleur</option>
                                     <option value="bois" th:selected="${filtre.chauffage == 'bois'}">Bois</option>
-                                    <option value="collectif" th:selected="${filtre.chauffage == 'collectif'}">Collectif</option>
-                                    <option value="geothermie" th:selected="${filtre.chauffage == 'geothermie'}">Géothermie</option>
+                                    <option value="collectif" th:selected="${filtre.chauffage == 'collectif'}">Collectif
+                                    </option>
+                                    <option value="geothermie" th:selected="${filtre.chauffage == 'geothermie'}">
+                                        Géothermie</option>
                                 </select>
                             </div>
                         </div>
@@ -198,33 +255,42 @@
                             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Piscine</h3>
                             <label class="flex cursor-pointer items-center gap-2">
                                 <input type="checkbox" name="piscine" value="true" th:checked="${filtre.piscine}"
-                                       class="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500">
+                                    class="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500">
                                 <span>Avec piscine</span>
                             </label>
                             <label class="flex cursor-pointer items-center gap-2">
-                                <input type="checkbox" name="piscineCouverte" value="true" th:checked="${filtre.piscineCouverte}"
-                                       class="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500">
+                                <input type="checkbox" name="piscineCouverte" value="true"
+                                    th:checked="${filtre.piscineCouverte}"
+                                    class="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500">
                                 <span>Piscine couverte</span>
                             </label>
                             <div class="grid grid-cols-2 gap-2 pt-1">
                                 <div>
-                                    <label for="piscineType" class="mb-1 block text-xs font-medium text-slate-600">Type</label>
+                                    <label for="piscineType"
+                                        class="mb-1 block text-xs font-medium text-slate-600">Type</label>
                                     <select id="piscineType" name="piscineType"
-                                            class="w-full rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs focus:border-emerald-500 focus:outline-none">
+                                        class="w-full rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs focus:border-emerald-500 focus:outline-none">
                                         <option value="" th:selected="${filtre.piscineType == null}">Tous</option>
-                                        <option value="creusee" th:selected="${filtre.piscineType == 'creusee'}">Creusée</option>
-                                        <option value="semi-enteree" th:selected="${filtre.piscineType == 'semi-enteree'}">Semi-enterrée</option>
-                                        <option value="gonflable" th:selected="${filtre.piscineType == 'gonflable'}">Gonflable</option>
+                                        <option value="creusee" th:selected="${filtre.piscineType == 'creusee'}">Creusée
+                                        </option>
+                                        <option value="semi-enteree"
+                                            th:selected="${filtre.piscineType == 'semi-enteree'}">Semi-enterrée</option>
+                                        <option value="gonflable" th:selected="${filtre.piscineType == 'gonflable'}">
+                                            Gonflable</option>
                                     </select>
                                 </div>
                                 <div>
-                                    <label for="piscineNettoyage" class="mb-1 block text-xs font-medium text-slate-600">Traitement</label>
+                                    <label for="piscineNettoyage"
+                                        class="mb-1 block text-xs font-medium text-slate-600">Traitement</label>
                                     <select id="piscineNettoyage" name="piscineNettoyage"
-                                            class="w-full rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs focus:border-emerald-500 focus:outline-none">
+                                        class="w-full rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs focus:border-emerald-500 focus:outline-none">
                                         <option value="" th:selected="${filtre.piscineNettoyage == null}">Tous</option>
-                                        <option value="chlore" th:selected="${filtre.piscineNettoyage == 'chlore'}">Chlore</option>
-                                        <option value="brome" th:selected="${filtre.piscineNettoyage == 'brome'}">Brome</option>
-                                        <option value="sel" th:selected="${filtre.piscineNettoyage == 'sel'}">Sel</option>
+                                        <option value="chlore" th:selected="${filtre.piscineNettoyage == 'chlore'}">
+                                            Chlore</option>
+                                        <option value="brome" th:selected="${filtre.piscineNettoyage == 'brome'}">Brome
+                                        </option>
+                                        <option value="sel" th:selected="${filtre.piscineNettoyage == 'sel'}">Sel
+                                        </option>
                                     </select>
                                 </div>
                             </div>
@@ -235,59 +301,65 @@
                             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Garage</h3>
                             <label class="flex cursor-pointer items-center gap-2">
                                 <input type="checkbox" name="garage" value="true" th:checked="${filtre.garage}"
-                                       class="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500">
+                                    class="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500">
                                 <span>Avec garage</span>
                             </label>
                             <div>
-                                <label for="garageHauteurMin" class="mb-1 block text-xs font-medium text-slate-600">Hauteur min du garage (cm)</label>
-                                <input type="number" id="garageHauteurMin" name="garageHauteurMin" min="0" th:value="${filtre.garageHauteurMin}"
-                                       class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none">
+                                <label for="garageHauteurMin"
+                                    class="mb-1 block text-xs font-medium text-slate-600">Hauteur min du garage
+                                    (cm)</label>
+                                <input type="number" id="garageHauteurMin" name="garageHauteurMin" min="0"
+                                    th:value="${filtre.garageHauteurMin}"
+                                    class="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none">
                             </div>
                         </div>
 
                         <!-- 5. Équipements & Accessibilité -->
                         <div class="space-y-2.5 border-t border-slate-100 pt-4">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Équipements & Règles</h3>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Équipements & Règles
+                            </h3>
                             <label class="flex cursor-pointer items-center gap-2">
                                 <input type="checkbox" name="wifi" value="true" th:checked="${filtre.wifi}"
-                                       class="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500">
+                                    class="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500">
                                 <span>Wifi</span>
                             </label>
                             <label class="flex cursor-pointer items-center gap-2">
                                 <input type="checkbox" name="television" value="true" th:checked="${filtre.television}"
-                                       class="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500">
+                                    class="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500">
                                 <span>Télévision</span>
                             </label>
                             <label class="flex cursor-pointer items-center gap-2">
                                 <input type="checkbox" name="balcon" value="true" th:checked="${filtre.balcon}"
-                                       class="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500">
+                                    class="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500">
                                 <span>Balcon</span>
                             </label>
                             <label class="flex cursor-pointer items-center gap-2">
-                                <input type="checkbox" name="salleDeBainEtWcSepares" value="true" th:checked="${filtre.salleDeBainEtWcSepares}"
-                                       class="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500">
+                                <input type="checkbox" name="salleDeBainEtWcSepares" value="true"
+                                    th:checked="${filtre.salleDeBainEtWcSepares}"
+                                    class="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500">
                                 <span>Salle de bain et WC séparés</span>
                             </label>
                             <label class="flex cursor-pointer items-center gap-2">
-                                <input type="checkbox" name="animauxAutorises" value="true" th:checked="${filtre.animauxAutorises}"
-                                       class="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500">
+                                <input type="checkbox" name="animauxAutorises" value="true"
+                                    th:checked="${filtre.animauxAutorises}"
+                                    class="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500">
                                 <span>Animaux autorisés</span>
                             </label>
                             <label class="flex cursor-pointer items-center gap-2">
                                 <input type="checkbox" name="amenagementPersonneAMobiliteReduite" value="true"
-                                       th:checked="${filtre.amenagementPersonneAMobiliteReduite}"
-                                       class="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500">
+                                    th:checked="${filtre.amenagementPersonneAMobiliteReduite}"
+                                    class="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500">
                                 <span>Accessible PMR</span>
                             </label>
                         </div>
 
                         <div class="space-y-2 border-t border-slate-100 pt-4">
                             <button type="submit"
-                                    class="w-full rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow transition hover:bg-emerald-700">
+                                class="w-full rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow transition hover:bg-emerald-700">
                                 Appliquer les filtres
                             </button>
                             <a th:if="${enRecherche}" th:href="@{/logement}"
-                               class="block w-full rounded-full border border-slate-300 px-5 py-2 text-center text-xs font-semibold text-slate-600 transition hover:bg-slate-50">
+                                class="block w-full rounded-full border border-slate-300 px-5 py-2 text-center text-xs font-semibold text-slate-600 transition hover:bg-slate-50">
                                 Tout effacer
                             </a>
                         </div>
@@ -296,27 +368,27 @@
 
                 <!-- COLONNE DROITE : CARTES DE LOGEMENTS + PAGINATION -->
                 <section class="min-w-0">
-                    <div th:if="${#lists.isEmpty(logements)}"
-                         class="rounded-3xl bg-white p-10 text-center shadow-sm">
+                    <div th:if="${#lists.isEmpty(logements)}" class="rounded-3xl bg-white p-10 text-center shadow-sm">
                         <p class="text-lg font-semibold text-slate-700">Aucun logement ne correspond à vos critères.</p>
-                        <p class="mt-1 text-sm text-slate-500">Essayez de retirer certains filtres pour élargir la recherche.</p>
+                        <p class="mt-1 text-sm text-slate-500">Essayez de retirer certains filtres pour élargir la
+                            recherche.</p>
                         <a th:if="${enRecherche}" th:href="@{/logement}"
-                           class="mt-5 inline-block rounded-full bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
+                            class="mt-5 inline-block rounded-full bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
                             Réinitialiser les filtres
                         </a>
                     </div>
 
                     <div th:if="${!#lists.isEmpty(logements)}" class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                         <a th:each="l : ${logements}" th:href="@{/logement/{id}(id=${l.id})}"
-                           class="group block overflow-hidden rounded-2xl bg-white shadow transition-transform duration-300 hover:scale-[1.02] hover:shadow-xl">
+                            class="group block overflow-hidden rounded-2xl bg-white shadow transition-transform duration-300 hover:scale-[1.02] hover:shadow-xl">
 
                             <div class="relative h-40 bg-gradient-to-r from-amber-200 to-rose-200">
-                                <img th:if="${l.imageUrl != null and !l.imageUrl.isBlank()}"
-                                    th:src="@{${l.imageUrl}}"
-                                    th:alt="${l.nom ?: l.type}"
-                                    class="h-full w-full object-cover">
-                                <div class="absolute inset-0 flex items-end justify-between bg-gradient-to-t from-black/50 p-3">
-                                    <span class="font-semibold text-white" th:text="|${l.montantParNuit} € / nuit|">Prix</span>
+                                <img th:if="${l.imageUrl != null and !l.imageUrl.isBlank()}" th:src="@{${l.imageUrl}}"
+                                    th:alt="${l.nom ?: l.type}" class="h-full w-full object-cover">
+                                <div
+                                    class="absolute inset-0 flex items-end justify-between bg-gradient-to-t from-black/50 p-3">
+                                    <span class="font-semibold text-white"
+                                        th:text="|${l.montantParNuit} € / nuit|">Prix</span>
                                     <span th:if="${l.piscine == true}"
                                         class="rounded-full bg-emerald-600/90 px-2.5 py-0.5 text-xs font-medium text-white">
                                         Piscine
@@ -325,63 +397,52 @@
                             </div>
 
                             <div class="p-4">
-                                <h3 class="font-semibold transition group-hover:text-emerald-700" th:text="${l.nom ?: l.type}">Nom</h3>
+                                <h3 class="font-semibold transition group-hover:text-emerald-700"
+                                    th:text="${l.nom ?: l.type}">Nom</h3>
                                 <p class="text-sm text-slate-500" th:text="${l.type}">Type</p>
                                 <p th:if="${l.adresse != null}" class="text-sm text-slate-500"
-                                   th:text="|${l.adresse.numero} ${l.adresse.voie}, ${l.adresse.ville}|">Adresse</p>
+                                    th:text="|${l.adresse.numero} ${l.adresse.voie}, ${l.adresse.ville}|">Adresse</p>
                                 <p class="mt-1 text-sm text-slate-500"
-                                   th:text="|${l.nbLitSimple ?: 0} lit(s) simple(s) · ${l.nbLitDouble ?: 0} lit(s) double(s)|">Lits</p>
+                                    th:text="|${l.nbLitSimple ?: 0} lit(s) simple(s) · ${l.nbLitDouble ?: 0} lit(s) double(s)|">
+                                    Lits</p>
                             </div>
                         </a>
                     </div>
 
-                    <!-- Pagination conservant automatiquement tous les filtres -->
-                    <nav th:if="${totalPages > 1}" class="mt-10 flex flex-wrap items-center justify-between gap-2">
-                        <button th:if="${currentPage > 1}" type="button"
+                    <!-- Pagination (visuel identique à Activités, conserve les filtres) -->
+                    <nav th:if="${totalPages > 1}" aria-label="Pagination" class="mt-12 flex justify-center">
+                        <div
+                            class="flex flex-wrap items-center justify-center gap-1 rounded-full bg-white p-1.5 text-sm font-medium shadow-sm ring-1 ring-slate-100">
+                            <button th:if="${currentPage > 1}" type="button" th:onclick="|allerPage(1)|"
+                                class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">«
+                                Début</button>
+                            <button th:if="${currentPage > 1}" type="button"
                                 th:onclick="|allerPage(${currentPage - 1})|"
-                                class="rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700">
-                            Précédent
-                        </button>
-                        <span th:unless="${currentPage > 1}"
-                              class="rounded-full bg-slate-200 px-5 py-2 text-sm font-medium text-slate-400">
-                            Précédent
-                        </span>
+                                class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">‹
+                                Précédent</button>
 
-                        <div class="flex flex-wrap items-center gap-1">
-                            <span th:each="i : ${#numbers.sequence(1, totalPages)}">
-                                <button th:if="${currentPage != i}" type="button"
-                                        th:onclick="|allerPage(${i})|"
-                                        th:text="${i}"
-                                        class="flex h-9 w-9 items-center justify-center rounded-full bg-white text-sm font-medium text-slate-700 shadow-sm hover:bg-emerald-50 hover:text-emerald-700">
-                                    1
-                                </button>
-                                <span th:unless="${currentPage != i}" th:text="${i}"
-                                      class="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-sm font-semibold text-white shadow-sm">
-                                    1
-                                </span>
-                            </span>
-                        </div>
-
-                        <div class="flex items-center gap-2">
-                            <button th:if="${currentPage < totalPages}" type="button"
-                                    th:onclick="|allerPage(${currentPage + 1})|"
-                                    class="rounded-full bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700">
-                                Suivant
-                            </button>
-                            <span th:unless="${currentPage < totalPages}"
-                                  class="rounded-full bg-slate-200 px-5 py-2 text-sm font-medium text-slate-400">
-                                Suivant
-                            </span>
+                            <th:block th:with="debut=${currentPage - 1 < 1 ? 1 : (currentPage - 1 > totalPages - 5 ? totalPages - 5 : currentPage - 1)},
+                           fin=${debut + 2}">
+                                <th:block th:each="i : ${#numbers.sequence(1, totalPages)}"
+                                    th:with="visible=${totalPages <= 7 or (i >= debut and i <= fin) or i > totalPages - 3 or (i == fin + 1 and i == totalPages - 3)},
+                         precedentVisible=${totalPages <= 7 or (i - 1 >= debut and i - 1 <= fin) or i - 1 > totalPages - 3}">
+                                    <button th:if="${visible and i != currentPage}" type="button"
+                                        th:onclick="|allerPage(${i})|" th:text="${i}"
+                                        class="min-w-[2.5rem] rounded-full px-3 py-2 text-center transition hover:bg-emerald-50 hover:text-emerald-700">1</button>
+                                    <span th:if="${i == currentPage}" th:text="${i}" aria-current="page"
+                                        class="min-w-[2.5rem] rounded-full bg-emerald-600 px-3 py-2 text-center text-white shadow-sm shadow-emerald-600/30">1</span>
+                                    <span th:if="${!visible and precedentVisible}" class="px-2 text-slate-400">…</span>
+                                </th:block>
+                            </th:block>
 
                             <button th:if="${currentPage < totalPages}" type="button"
-                                    th:onclick="|allerPage(${totalPages})|"
-                                    class="rounded-full bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">
-                                Dernière
-                            </button>
-                            <span th:unless="${currentPage < totalPages}"
-                                  class="rounded-full bg-slate-200 px-4 py-2 text-sm font-medium text-slate-400">
-                                Dernière
-                            </span>
+                                th:onclick="|allerPage(${currentPage + 1})|"
+                                class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Suivant
+                                ›</button>
+                            <button th:if="${currentPage < totalPages}" type="button"
+                                th:onclick="|allerPage(${totalPages})|"
+                                class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Dernière
+                                »</button>
                         </div>
                     </nav>
                 </section>
