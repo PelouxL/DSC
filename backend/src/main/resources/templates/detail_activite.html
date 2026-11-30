@@ -1,155 +1,240 @@
 <!DOCTYPE html>
-<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Détails activité – AlloFraicheur</title>
+    <title th:text="|${activite.nom} – AlloFraicheur|">Détails activité – AlloFraicheur</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
-<body class="min-h-screen bg-[#E3F0E1] font-sans text-slate-800">
+<body class="min-h-screen bg-[#E3F0E1] font-sans text-slate-800 antialiased">
 
+    <!-- ===== Navigation ===== -->
     <nav aria-label="Navigation principale"
-        class="sticky top-0 z-10 border-b border-emerald-100 bg-white/80 backdrop-blur">
+        class="sticky top-0 z-20 border-b border-emerald-100 bg-white/80 backdrop-blur">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3">
             <a th:href="@{/}" class="flex items-center gap-2 text-xl font-bold text-emerald-700">
-                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white">❄</span>
+                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white shadow-md shadow-emerald-600/30">❄</span>
                 AlloFraicheur
             </a>
             <ul class="flex flex-wrap items-center gap-1 text-sm font-medium text-slate-700">
-                <li><a th:href="@{/}"
-                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Accueil</a>
-                </li>
-                <li><a th:href="@{/profil}"
-                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Profil</a>
-                </li>
-                <li><a th:href="@{/info}"
-                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">À
-                        propos</a></li>
-                <li><a th:href="@{/logement}"
-                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Logements</a>
-                </li>
-                <li><a th:href="@{/activites}"
-                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Activités</a>
-                </li>
-                <li><a th:href="@{/creeLogement}"
-                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Ajouter un
-                        logement</a></li>
-                <li sec:authorize="!isAuthenticated()"><a th:href="@{/formConnexion}"
-                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se
-                        connecter</a></li>
+                <li><a th:href="@{/}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Accueil</a></li>
+                <li><a th:href="@{/profil}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Profil</a></li>
+                <li><a th:href="@{/info}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">À propos</a></li>
+                <li><a th:href="@{/logement}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Logements</a></li>
+                <li><a th:href="@{/activites}" aria-current="page" class="rounded-full bg-emerald-50 px-4 py-2 text-emerald-700">Activités</a></li>
+                <li><a th:href="@{/creeLogement}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Ajouter un logement</a></li>
+                <li sec:authorize="!isAuthenticated()"><a th:href="@{/formConnexion}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se connecter</a></li>
                 <li sec:authorize="isAuthenticated()">
                     <form th:action="@{/logout}" method="post">
-                        <button type="submit"
-                            class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se
-                            déconnecter</button>
+                        <button type="submit" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se déconnecter</button>
                     </form>
                 </li>
                 <li sec:authorize="!isAuthenticated()">
-                    <a th:href="@{/formInscription}"
-                        class="rounded-full bg-emerald-600 px-4 py-2 text-white transition hover:bg-emerald-700">Inscription</a>
+                    <a th:href="@{/formInscription}" class="rounded-full bg-emerald-600 px-4 py-2 text-white shadow-sm transition hover:bg-emerald-700">Inscription</a>
                 </li>
             </ul>
         </div>
     </nav>
 
-    <main class="mx-auto max-w-6xl px-4 py-8">
+    <!-- Variables calculées une fois pour toute la page -->
+    <main class="mx-auto max-w-6xl px-4 py-8"
+        th:with="rue=${activite.adresse == null ? '' : #strings.trim(
+                    ((activite.adresse.numero != null and #strings.toString(activite.adresse.numero) != '0')
+                        ? activite.adresse.numero + ' ' : '')
+                    + (activite.adresse.voie ?: ''))},
+                 hasDesc=${!#strings.isEmpty(activite.description)},
+                 hasTel=${!#strings.isEmpty(activite.telephone)},
+                 hasHoraires=${!#strings.isEmpty(activite.horaires)},
+                 hasEquip=${parc != null and (parc.parcEnfant == true or parc.dispositifSportif == true
+                            or parc.animauxAutorises == true or parc.pointDEau == true)},
+                 hasMagasin=${magasin != null and magasin.type != null},
+                 hasMain=${hasDesc or hasEquip or hasMagasin or evenement != null}">
 
-                <a th:href="@{/activites/page/{p}(p=${pageRetour})}" class="text-sm font-medium text-emerald-700 hover:underline">← Toutes les activités</a>
+        <!-- Retour -->
+        <a th:href="@{/activites/page/{p}(p=${pageRetour})}"
+            class="group inline-flex items-center gap-2 rounded-full bg-white/70 px-4 py-2 text-sm font-medium text-emerald-700 shadow-sm ring-1 ring-emerald-100 transition hover:bg-white">
+            <svg class="h-4 w-4 transition group-hover:-translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            Toutes les activités
+        </a>
 
-        <!-- Titre + catégorie + adresse -->
-        <div class="mt-4">
-            <h1 class="text-3xl font-bold text-slate-900" th:text="${activite.nom}">Nom</h1>
-            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/activites/{id}/modifier(id=${activite.id})}"
-                class="mt-2 inline-block rounded-full bg-emerald-600 px-4 py-2 text-sm text-white hover:bg-emerald-700">
-                Modifier
-            </a>
-            <form sec:authorize="hasRole('ADMIN')" th:action="@{/admin/activites/{id}/supprimer(id=${activite.id})}"
-                method="post" onsubmit="return confirm('Supprimer cette activité ?');" class="mt-2 inline-block">
-                <button type="submit" class="rounded-full bg-red-600 px-4 py-2 text-sm text-white hover:bg-red-700">
-                    Supprimer
-                </button>
-            </form>
-            <p class="mt-1 text-slate-500">
-                <span th:if="${sport != null}">Sport</span>
-                <span th:if="${parc != null}">Parc</span>
-                <span th:if="${magasin != null}">Magasin</span>
-                <span th:if="${evenement != null}">Événement</span>
-            </p>
-            <p th:if="${activite.adresse != null}" class="mt-2 text-slate-600"
-                th:text="|${activite.adresse.numero} ${activite.adresse.voie}, ${activite.adresse.ville}|">Adresse</p>
-        </div>
+        <!-- ===== En-tête ===== -->
+        <header class="relative mt-6 overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-emerald-500 to-teal-500 p-8 text-white shadow-xl shadow-emerald-900/10 sm:p-10">
+            <!-- décor -->
+            <div class="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10"></div>
+            <div class="pointer-events-none absolute -bottom-20 right-24 h-48 w-48 rounded-full bg-white/10"></div>
+
+            <div class="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+                <div>
+                    <!-- Catégorie -->
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold uppercase tracking-wider ring-1 ring-white/30 backdrop-blur">
+                        <span th:if="${sport != null}">🏃 Sport</span>
+                        <span th:if="${parc != null}">🌳 Parc</span>
+                        <span th:if="${magasin != null}">🛍️ Magasin</span>
+                        <span th:if="${evenement != null}">🎉 Événement</span>
+                    </span>
+
+                    <h1 class="mt-4 text-3xl font-bold leading-tight sm:text-4xl" th:text="${activite.nom}">Nom</h1>
+
+                    <p th:if="${activite.adresse != null}" class="mt-3 flex items-center gap-2 text-emerald-50">
+                        <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <span th:text="${#strings.isEmpty(rue) ? activite.adresse.ville : rue + ', ' + activite.adresse.ville}">Adresse</span>
+                    </p>
+                </div>
+
+                <!-- Actions admin -->
+                <div sec:authorize="hasRole('ADMIN')" class="flex shrink-0 gap-2">
+                    <a th:href="@{/admin/activites/{id}/modifier(id=${activite.id})}"
+                        class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-emerald-700 shadow-sm transition hover:bg-emerald-50">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.232-6.232a2.5 2.5 0 113.536 3.536L12.536 16.5H9V13z"/></svg>
+                        Modifier
+                    </a>
+                    <form th:action="@{/admin/activites/{id}/supprimer(id=${activite.id})}" method="post"
+                        onsubmit="return confirm('Supprimer cette activité ?');">
+                        <button type="submit"
+                            class="inline-flex items-center gap-2 rounded-full bg-red-500/90 px-4 py-2 text-sm font-semibold text-white shadow-sm ring-1 ring-white/30 transition hover:bg-red-600">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16"/></svg>
+                            Supprimer
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </header>
 
         <div class="mt-8 grid gap-8 lg:grid-cols-3">
 
             <!-- ===== Colonne gauche ===== -->
-            <div class="space-y-8 lg:col-span-2">
+            <div th:if="${hasMain}" class="space-y-6 lg:col-span-2">
 
                 <!-- Description -->
-                <section th:if="${activite.description != null}" class="rounded-2xl bg-white p-6 shadow-sm">
-                    <h2 class="mb-4 text-xl font-semibold text-slate-900">Description</h2>
-                    <p class="text-slate-700" th:text="${activite.description}">Description</p>
+                <section th:if="${hasDesc}" class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100 sm:p-8">
+                    <h2 class="mb-4 flex items-center gap-3 text-xl font-semibold text-slate-900">
+                        <span class="h-6 w-1.5 rounded-full bg-emerald-500"></span>
+                        Description
+                    </h2>
+                    <p class="whitespace-pre-line leading-relaxed text-slate-700" th:text="${activite.description}">Description</p>
                 </section>
 
-                <!-- Communication -->
-                <section th:if="${activite.telephone != null or activite.horaires != null}"
-                    class="rounded-2xl bg-white p-6 shadow-sm">
-                    <h2 class="mb-4 text-xl font-semibold text-slate-900">Communication</h2>
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <div th:if="${activite.telephone != null}" class="rounded-xl border border-slate-200 p-5">
-                            <p class="mt-3 font-semibold" th:text="|Numéro de téléphone : ${activite.telephone}|"></p>
-                        </div>
-                        <div th:if="${activite.horaires != null}" class="rounded-xl border border-slate-200 p-5">
-                            <p class="mt-3 font-semibold" th:text="|Horaires : ${activite.horaires}|"></p>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Parc : seulement les équipements présents -->
-                <section th:if="${parc != null and (parc.parcEnfant == true or parc.dispositifSportif == true
-                  or parc.animauxAutorises == true or parc.pointDEau == true)}"
-                    class="rounded-2xl bg-white p-6 shadow-sm">
-                    <h2 class="mb-4 text-xl font-semibold text-slate-900">Équipements</h2>
-                    <ul class="grid gap-4 sm:grid-cols-2">
-                        <li th:if="${parc.parcEnfant == true}" class="flex items-center gap-3">Aire de jeux enfants</li>
-                        <li th:if="${parc.dispositifSportif == true}" class="flex items-center gap-3">Équipements
-                            sportifs</li>
-                        <li th:if="${parc.animauxAutorises == true}" class="flex items-center gap-3">Animaux autorisés
+                <!-- Parc : équipements présents -->
+                <section th:if="${hasEquip}"
+                    class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100 sm:p-8">
+                    <h2 class="mb-5 flex items-center gap-3 text-xl font-semibold text-slate-900">
+                        <span class="h-6 w-1.5 rounded-full bg-emerald-500"></span>
+                        Équipements
+                    </h2>
+                    <ul class="grid gap-3 sm:grid-cols-2">
+                        <li th:if="${parc.parcEnfant == true}" class="flex items-center gap-3 rounded-xl bg-emerald-50/60 p-4 ring-1 ring-emerald-100">
+                            <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-xl shadow-sm">🛝</span>
+                            <span class="font-medium text-slate-800">Aire de jeux enfants</span>
                         </li>
-                        <li th:if="${parc.pointDEau == true}" class="flex items-center gap-3">Point d'eau</li>
+                        <li th:if="${parc.dispositifSportif == true}" class="flex items-center gap-3 rounded-xl bg-emerald-50/60 p-4 ring-1 ring-emerald-100">
+                            <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-xl shadow-sm">🏋️</span>
+                            <span class="font-medium text-slate-800">Équipements sportifs</span>
+                        </li>
+                        <li th:if="${parc.animauxAutorises == true}" class="flex items-center gap-3 rounded-xl bg-emerald-50/60 p-4 ring-1 ring-emerald-100">
+                            <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-xl shadow-sm">🐕</span>
+                            <span class="font-medium text-slate-800">Animaux autorisés</span>
+                        </li>
+                        <li th:if="${parc.pointDEau == true}" class="flex items-center gap-3 rounded-xl bg-emerald-50/60 p-4 ring-1 ring-emerald-100">
+                            <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-xl shadow-sm">💧</span>
+                            <span class="font-medium text-slate-800">Point d'eau</span>
+                        </li>
                     </ul>
                 </section>
 
                 <!-- Magasin -->
-                <section th:if="${magasin != null}" class="rounded-2xl bg-white p-6 shadow-sm">
-                    <h2 class="mb-4 text-xl font-semibold text-slate-900">Informations</h2>
-                    <ul class="grid gap-3 sm:grid-cols-2 text-slate-700">
-                        <li th:if="${magasin.type != null}" th:text="|Type : ${magasin.type}|"></li>
-                    </ul>
+                <section th:if="${hasMagasin}" class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100 sm:p-8">
+                    <h2 class="mb-5 flex items-center gap-3 text-xl font-semibold text-slate-900">
+                        <span class="h-6 w-1.5 rounded-full bg-emerald-500"></span>
+                        Informations
+                    </h2>
+                    <dl class="grid gap-3 sm:grid-cols-2">
+                        <div class="rounded-xl bg-slate-50 p-4 ring-1 ring-slate-100">
+                            <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Type de magasin</dt>
+                            <dd class="mt-1 font-medium text-slate-900" th:text="${magasin.type}">Type</dd>
+                        </div>
+                    </dl>
                 </section>
 
                 <!-- Événement -->
-                <section th:if="${evenement != null}" class="rounded-2xl bg-white p-6 shadow-sm">
-                    <h2 class="mb-4 text-xl font-semibold text-slate-900">Informations</h2>
-                    <ul class="grid gap-3 sm:grid-cols-2 text-slate-700">
-                        <li th:if="${evenement.type != null}" th:text="|Type : ${evenement.type}|"></li>
-                        <li th:if="${evenement.dateDebut != null}"
-                            th:text="|Du ${#temporals.format(evenement.dateDebut, 'dd/MM/yyyy')} au ${#temporals.format(evenement.dateFin, 'dd/MM/yyyy')}|">
-                        </li>
-                    </ul>
+                <section th:if="${evenement != null}" class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100 sm:p-8">
+                    <h2 class="mb-5 flex items-center gap-3 text-xl font-semibold text-slate-900">
+                        <span class="h-6 w-1.5 rounded-full bg-emerald-500"></span>
+                        Informations
+                    </h2>
+                    <dl class="grid gap-3 sm:grid-cols-2">
+                        <div th:if="${evenement.type != null}" class="rounded-xl bg-slate-50 p-4 ring-1 ring-slate-100">
+                            <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Type d'événement</dt>
+                            <dd class="mt-1 font-medium text-slate-900" th:text="${evenement.type}">Type</dd>
+                        </div>
+                        <div th:if="${evenement.dateDebut != null}" class="rounded-xl bg-slate-50 p-4 ring-1 ring-slate-100">
+                            <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Dates</dt>
+                            <dd class="mt-1 font-medium text-slate-900">
+                                <span th:if="${evenement.dateFin != null}"
+                                    th:text="|Du ${#temporals.format(evenement.dateDebut, 'dd/MM/yyyy')} au ${#temporals.format(evenement.dateFin, 'dd/MM/yyyy')}|">Du … au …</span>
+                                <span th:unless="${evenement.dateFin != null}"
+                                    th:text="|Le ${#temporals.format(evenement.dateDebut, 'dd/MM/yyyy')}|">Le …</span>
+                            </dd>
+                        </div>
+                    </dl>
                 </section>
             </div>
 
-            <!-- Colonne droite : prix (événement) -->
-            <aside th:if="${evenement != null}">
-                <div class="sticky top-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-                    <p class="text-slate-600 whitespace-nowrap">
-                        <span class="text-3xl font-bold text-slate-900" th:text="|${evenement.prix ?: 0} €|">
-                            0 €
-                        </span>
-                        / personne
-                    </p>
+            <!-- ===== Colonne droite : infos pratiques ===== -->
+            <!-- Sans contenu à gauche, l'encart prend toute la largeur -->
+            <aside th:classappend="${hasMain} ? '' : 'lg:col-span-3'">
+                <div class="space-y-4" th:classappend="${hasMain} ? 'sticky top-24' : ''">
+
+                    <!-- Prix (événement) -->
+                    <div th:if="${evenement != null}" class="rounded-2xl bg-white p-6 shadow-xl shadow-emerald-900/5 ring-1 ring-slate-100">
+                        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Tarif</p>
+                        <p th:if="${evenement.prix == null or evenement.prix == 0}" class="mt-2 text-3xl font-bold text-emerald-600">Gratuit</p>
+                        <p th:unless="${evenement.prix == null or evenement.prix == 0}" class="mt-2 whitespace-nowrap text-slate-600">
+                            <span class="text-3xl font-bold text-slate-900" th:text="|${evenement.prix} €|">0 €</span>
+                            / personne
+                        </p>
+                    </div>
+
+                    <!-- Infos pratiques -->
+                    <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
+                        <h2 class="mb-4 text-lg font-semibold text-slate-900">Infos pratiques</h2>
+                        <ul th:class="${hasMain} ? 'space-y-4' : 'grid gap-6 sm:grid-cols-2 lg:grid-cols-3'">
+                            <li th:if="${activite.adresse != null}" class="flex gap-3">
+                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                </span>
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Adresse</p>
+                                    <p th:unless="${#strings.isEmpty(rue)}" class="text-slate-800" th:text="${rue}">Rue</p>
+                                    <p class="text-slate-800" th:text="${activite.adresse.ville}">Ville</p>
+                                </div>
+                            </li>
+                            <li th:if="${hasTel}" class="flex gap-3">
+                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                                </span>
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Téléphone</p>
+                                    <a th:href="|tel:${activite.telephone}|" class="font-medium text-emerald-700 hover:underline" th:text="${activite.telephone}">01 23 45 67 89</a>
+                                </div>
+                            </li>
+                            <li th:if="${hasHoraires}" class="flex gap-3">
+                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                </span>
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Horaires</p>
+                                    <p class="whitespace-pre-line text-slate-800" th:text="${activite.horaires}">Horaires</p>
+                                </div>
+                            </li>
+                            <li th:if="${activite.adresse == null and !hasTel and !hasHoraires}"
+                                class="text-sm italic text-slate-500">
+                                Aucune information pratique renseignée.
+                            </li>
+                        </ul>
+                    </div>
                 </div>
             </aside>
         </div>
