@@ -311,10 +311,14 @@
                            class="group block overflow-hidden rounded-2xl bg-white shadow transition-transform duration-300 hover:scale-[1.02] hover:shadow-xl">
 
                             <div class="relative h-40 bg-gradient-to-r from-amber-200 to-rose-200">
+                                <img th:if="${l.imageUrl != null and !l.imageUrl.isBlank()}"
+                                    th:src="@{${l.imageUrl}}"
+                                    th:alt="${l.nom ?: l.type}"
+                                    class="h-full w-full object-cover">
                                 <div class="absolute inset-0 flex items-end justify-between bg-gradient-to-t from-black/50 p-3">
                                     <span class="font-semibold text-white" th:text="|${l.montantParNuit} € / nuit|">Prix</span>
                                     <span th:if="${l.piscine == true}"
-                                          class="rounded-full bg-emerald-600/90 px-2.5 py-0.5 text-xs font-medium text-white">
+                                        class="rounded-full bg-emerald-600/90 px-2.5 py-0.5 text-xs font-medium text-white">
                                         Piscine
                                     </span>
                                 </div>

@@ -208,3 +208,5 @@ INSERT INTO magasin (id, type) VALUES
 
 INSERT INTO evenement (id, type, date_debut, date_fin, prix) VALUES
 (4, 'Musique', '2026-07-10', '2026-07-15', 25);
+
+ALTER TABLE logement ADD COLUMN image_url VARCHAR(500) NULL;

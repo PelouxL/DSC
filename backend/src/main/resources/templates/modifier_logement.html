@@ -39,9 +39,32 @@
         </div>
 
         <form th:action="@{/logement/{id}/modifier(id=${logement.id})}" th:object="${logement}" method="post"
+              enctype="multipart/form-data"
               class="space-y-8 rounded-3xl bg-white p-6 shadow-sm sm:p-8">
 
             <!-- Informations principales -->
+             <div class="space-y-3 pt-2">
+                <label for="imageFile" class="block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Photo du logement (optionnel)
+                </label>
+
+                <!-- Aperçu de la photo actuelle si elle existe -->
+                <div th:if="${logement.imageUrl != null and !logement.imageUrl.isBlank()}"
+                    class="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-3">
+                    <img th:src="@{${logement.imageUrl}}" alt="Photo actuelle du logement"
+                        class="h-24 w-36 rounded-xl object-cover shadow-sm">
+                    <div class="space-y-2 text-xs text-slate-600">
+                        <p>Une photo est actuellement associée à ce logement.</p>
+                        <label class="inline-flex cursor-pointer items-center gap-2 font-semibold text-red-600">
+                            <input type="checkbox" name="supprimerImage" value="true" class="h-4 w-4 rounded text-red-600">
+                            Supprimer la photo actuelle (revenir à l'affichage par défaut)
+                        </label>
+                    </div>
+                </div>
+
+                <input type="file" id="imageFile" name="imageFile" accept="image/png, image/jpeg, image/webp, image/gif"
+                    class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 file:mr-4 file:rounded-full file:border-0 file:bg-emerald-50 file:px-4 file:py-1.5 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100">
+            </div>
             <section class="space-y-4">
                 <h2 class="text-lg font-bold text-emerald-800">Informations générales</h2>
                 <div class="grid gap-4 sm:grid-cols-3">

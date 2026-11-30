@@ -8,6 +8,10 @@ import java.util.Set;
 import java.time.LocalDate;
 import java.util.List;
 
+import java.io.IOException;
+import org.springframework.web.multipart.MultipartFile;
+import com.example.dds.service.ImageStorageService;
+
 import com.example.dds.service.LlmService;
 import com.example.dds.service.LogementFiltre;
 import com.example.dds.service.LogementService;
@@ -28,6 +32,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller 
 public class LogementController {
+
+    @Autowired
+    private ImageStorageService imageStorageService;
 
     @Autowired
     private LogementRepository repo;
@@ -172,36 +179,55 @@ public class LogementController {
             @RequestParam(required = false) String voie,
             @RequestParam(required = false) String codePostal,
             @RequestParam(required = false) String ville,
+            @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
+            @RequestParam(value = "supprimerImage", required = false) Boolean supprimerImage,
             Authentication authentication,
             Model model,
             RedirectAttributes redirectAttributes) {
 
-        Optional<Logement> opt = repo.findById(id);
-        if (opt.isEmpty()) {
-            return "redirect:/logement";
-        }
+            Optional<Logement> opt = repo.findById(id);
+            if (opt.isEmpty()) {
+                return "redirect:/logement";
+            }
 
-        Logement existant = opt.get();
-        if (!estProprietaire(existant, authentication)) {
-            return "redirect:/logement/" + id;
-        }
+            Logement existant = opt.get();
+            if (!estProprietaire(existant, authentication)) {
+                return "redirect:/logement/" + id;
+            }
 
-        // Validation complète des données saisies
-        String erreur = validerLogement(formLogement, numVoie, voie, codePostal, ville);
-        if (erreur != null) {
-            // On rattache l'id et l'adresse saisie à formLogement pour réafficher le formulaire sans perte
-            formLogement.setId(id);
-            Adresse adresseTemp = new Adresse();
-            adresseTemp.setNumero(numVoie);
-            adresseTemp.setVoie(voie);
-            adresseTemp.setCodePostal(codePostal);
-            adresseTemp.setVille(ville);
-            formLogement.setAdresse(adresseTemp);
+            String erreur = validerLogement(formLogement, numVoie, voie, codePostal, ville);
+            if (erreur != null) {
+                formLogement.setId(id);
+                formLogement.setImageUrl(existant.getImageUrl());
+                Adresse adresseTemp = new Adresse();
+                adresseTemp.setNumero(numVoie);
+                adresseTemp.setVoie(voie);
+                adresseTemp.setCodePostal(codePostal);
+                adresseTemp.setVille(ville);
+                formLogement.setAdresse(adresseTemp);
 
-            model.addAttribute("logement", formLogement);
-            model.addAttribute("erreur", erreur);
-            return "modifier_logement";
-        }
+                model.addAttribute("logement", formLogement);
+                model.addAttribute("erreur", erreur);
+                return "modifier_logement";
+            }
+
+            // Gestion de la photo (suppression, remplacement ou conservation)
+            if (Boolean.TRUE.equals(supprimerImage)) {
+                imageStorageService.supprimerImageLogement(existant.getImageUrl());
+                existant.setImageUrl(null);
+            } else if (imageFile != null && !imageFile.isEmpty()) {
+                try {
+                    String nouvelleUrl = imageStorageService.enregistrerImageLogement(imageFile);
+                    imageStorageService.supprimerImageLogement(existant.getImageUrl());
+                    existant.setImageUrl(nouvelleUrl);
+                } catch (IllegalArgumentException | IOException e) {
+                    formLogement.setId(id);
+                    formLogement.setImageUrl(existant.getImageUrl());
+                    model.addAttribute("logement", formLogement);
+                    model.addAttribute("erreur", e.getMessage());
+                    return "modifier_logement";
+                }
+            }
 
         // Informations générales
         existant.setNom(nettoyerTexte(formLogement.getNom()));
@@ -357,7 +383,10 @@ public class LogementController {
         }
 
         try {
+            String ancienneImage = logement.getImageUrl();
             repo.delete(logement);
+            imageStorageService.supprimerImageLogement(ancienneImage);
+            redirectAttributes.addFlashAttribute("success", "Le logement a bien été supprimé.");
             redirectAttributes.addFlashAttribute("success", "Le logement a bien été supprimé.");
             return "redirect:/profil";
         } catch (DataIntegrityViolationException e) {
@@ -388,6 +417,7 @@ public class LogementController {
             @RequestParam(required = false) String voie,
             @RequestParam(required = false) String codePostal,
             @RequestParam(required = false) String ville,
+            @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
             Authentication authentication,
             Model model
     ) { 
@@ -450,6 +480,16 @@ public class LogementController {
 
         if (logement.getSecteurId() == null) {
             logement.setSecteurId(1);
+        }
+
+        if (imageFile != null && !imageFile.isEmpty()) {
+            try {
+                String imageUrl = imageStorageService.enregistrerImageLogement(imageFile);
+                logement.setImageUrl(imageUrl);
+            } catch (IllegalArgumentException | IOException e) {
+                model.addAttribute("erreur", e.getMessage());
+                return "formLogement";
+            }
         }
 
         repo.save(logement);
