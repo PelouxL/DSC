@@ -27,10 +27,7 @@ public class AdminController {
 
     // Changer le rôle d'un adhérent
     @PostMapping("/admin/adherents/{id}/role")
-    public String changerRole(@PathVariable Integer id,
-                              @RequestParam String role,
-                              Authentication authentication,
-                              RedirectAttributes redirectAttributes) {
+    public String changerRole(@PathVariable Integer id, @RequestParam String role, Authentication authentication, RedirectAttributes redirectAttributes) {
 
         // On n'accepte que ces deux valeurs
         if (!role.equals("USER") && !role.equals("ADMIN")) {

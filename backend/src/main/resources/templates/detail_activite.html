@@ -18,20 +18,37 @@
                 AlloFraicheur
             </a>
             <ul class="flex flex-wrap items-center gap-1 text-sm font-medium text-slate-700">
-                <li><a th:href="@{/}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Accueil</a></li>
-                <li><a th:href="@{/profil}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Profil</a></li>
-                <li><a th:href="@{/info}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">À propos</a></li>
-                <li><a th:href="@{/logement}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Logements</a></li>
-                <li><a th:href="@{/activites}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Activités</a></li>
-                <li><a th:href="@{/creeLogement}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Ajouter un logement</a></li>
-                <li sec:authorize="!isAuthenticated()"><a th:href="@{/formConnexion}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se connecter</a></li>
+                <li><a th:href="@{/}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Accueil</a>
+                </li>
+                <li><a th:href="@{/profil}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Profil</a>
+                </li>
+                <li><a th:href="@{/info}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">À
+                        propos</a></li>
+                <li><a th:href="@{/logement}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Logements</a>
+                </li>
+                <li><a th:href="@{/activites}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Activités</a>
+                </li>
+                <li><a th:href="@{/creeLogement}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Ajouter un
+                        logement</a></li>
+                <li sec:authorize="!isAuthenticated()"><a th:href="@{/formConnexion}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se
+                        connecter</a></li>
                 <li sec:authorize="isAuthenticated()">
                     <form th:action="@{/logout}" method="post">
-                        <button type="submit" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se déconnecter</button>
+                        <button type="submit"
+                            class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se
+                            déconnecter</button>
                     </form>
                 </li>
                 <li sec:authorize="!isAuthenticated()">
-                    <a th:href="@{/formInscription}" class="rounded-full bg-emerald-600 px-4 py-2 text-white transition hover:bg-emerald-700">Inscription</a>
+                    <a th:href="@{/formInscription}"
+                        class="rounded-full bg-emerald-600 px-4 py-2 text-white transition hover:bg-emerald-700">Inscription</a>
                 </li>
             </ul>
         </div>
@@ -39,16 +56,22 @@
 
     <main class="mx-auto max-w-6xl px-4 py-8">
 
-        <a th:href="@{/activites}" class="text-sm font-medium text-emerald-700 hover:underline">← Toutes les activités</a>
+        <a th:href="@{/activites}" class="text-sm font-medium text-emerald-700 hover:underline">← Toutes les
+            activités</a>
 
         <!-- Titre + catégorie + adresse -->
         <div class="mt-4">
             <h1 class="text-3xl font-bold text-slate-900" th:text="${activite.nom}">Nom</h1>
-            <a sec:authorize="hasRole('ADMIN')"
-               th:href="@{/admin/activites/{id}/modifier(id=${activite.id})}"
-               class="mt-2 inline-block rounded-full bg-emerald-600 px-4 py-2 text-sm text-white hover:bg-emerald-700">
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/activites/{id}/modifier(id=${activite.id})}"
+                class="mt-2 inline-block rounded-full bg-emerald-600 px-4 py-2 text-sm text-white hover:bg-emerald-700">
                 Modifier
             </a>
+            <form sec:authorize="hasRole('ADMIN')" th:action="@{/admin/activites/{id}/supprimer(id=${activite.id})}"
+                method="post" onsubmit="return confirm('Supprimer cette activité ?');" class="mt-2 inline-block">
+                <button type="submit" class="rounded-full bg-red-600 px-4 py-2 text-sm text-white hover:bg-red-700">
+                    Supprimer
+                </button>
+            </form>
             <p class="mt-1 text-slate-500">
                 <span th:if="${sport != null}">Sport</span>
                 <span th:if="${parc != null}">Parc</span>
@@ -76,8 +99,7 @@
                     <h2 class="mb-4 text-xl font-semibold text-slate-900">Communication</h2>
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div th:if="${activite.telephone != null}" class="rounded-xl border border-slate-200 p-5">
-                            <p class="mt-3 font-semibold"
-                                th:text="|Numéro de téléphone : ${activite.telephone}|"></p>
+                            <p class="mt-3 font-semibold" th:text="|Numéro de téléphone : ${activite.telephone}|"></p>
                         </div>
                         <div th:if="${activite.horaires != null}" class="rounded-xl border border-slate-200 p-5">
                             <p class="mt-3 font-semibold" th:text="|Horaires : ${activite.horaires}|"></p>
@@ -92,8 +114,10 @@
                     <h2 class="mb-4 text-xl font-semibold text-slate-900">Équipements</h2>
                     <ul class="grid gap-4 sm:grid-cols-2">
                         <li th:if="${parc.parcEnfant == true}" class="flex items-center gap-3">Aire de jeux enfants</li>
-                        <li th:if="${parc.dispositifSportif == true}" class="flex items-center gap-3">Équipements sportifs</li>
-                        <li th:if="${parc.animauxAutorises == true}" class="flex items-center gap-3">Animaux autorisés</li>
+                        <li th:if="${parc.dispositifSportif == true}" class="flex items-center gap-3">Équipements
+                            sportifs</li>
+                        <li th:if="${parc.animauxAutorises == true}" class="flex items-center gap-3">Animaux autorisés
+                        </li>
                         <li th:if="${parc.pointDEau == true}" class="flex items-center gap-3">Point d'eau</li>
                     </ul>
                 </section>
@@ -112,7 +136,8 @@
                     <ul class="grid gap-3 sm:grid-cols-2 text-slate-700">
                         <li th:if="${evenement.type != null}" th:text="|Type : ${evenement.type}|"></li>
                         <li th:if="${evenement.dateDebut != null}"
-                            th:text="|Du ${#temporals.format(evenement.dateDebut, 'dd/MM/yyyy')} au ${#temporals.format(evenement.dateFin, 'dd/MM/yyyy')}|"></li>
+                            th:text="|Du ${#temporals.format(evenement.dateDebut, 'dd/MM/yyyy')} au ${#temporals.format(evenement.dateFin, 'dd/MM/yyyy')}|">
+                        </li>
                     </ul>
                 </section>
             </div>
@@ -121,8 +146,7 @@
             <aside th:if="${evenement != null}">
                 <div class="sticky top-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
                     <p class="text-slate-600 whitespace-nowrap">
-                        <span class="text-3xl font-bold text-slate-900"
-                            th:text="|${evenement.prix ?: 0} €|">
+                        <span class="text-3xl font-bold text-slate-900" th:text="|${evenement.prix ?: 0} €|">
                             0 €
                         </span>
                         / personne

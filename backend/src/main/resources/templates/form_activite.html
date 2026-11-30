@@ -39,51 +39,129 @@
     <h1 class="text-3xl font-bold text-slate-900"
         th:text="${activite.id == null} ? 'Nouvelle activité' : 'Modifier l\'activité'">Activité</h1>
 
+<p th:if="${error}" th:text="${error}" class="mt-4 rounded bg-red-100 p-3 text-red-800"></p>
+
+
     <form th:action="@{/admin/activites/enregistrer}" method="post"
           class="mt-6 space-y-4 rounded-2xl bg-white p-6 shadow-sm">
 
+        <!-- Vide en ajout, rempli en modification -->
         <input type="hidden" name="id" th:value="${activite.id}">
+        <input type="hidden" name="adresse.id" th:value="${activite.adresse?.id}">
 
         <label class="block">Nom
-            <input name="nom" th:value="${activite.nom}" required class="mt-1 w-full rounded border p-2">
+            <input name="nom" required placeholder="Ex : Club Nautique"
+                   th:value="${activite.nom}" class="mt-1 w-full rounded border p-2">
         </label>
 
         <label class="block">Secteur
-            <select name="secteurId" required class="mt-1 w-full rounded border p-2">
+            <select name="secteur.id" required class="mt-1 w-full rounded border p-2">
                 <option th:each="s : ${secteurs}" th:value="${s.id}" th:text="${s.nom}"
                         th:selected="${activite.secteur != null and activite.secteur.id == s.id}"></option>
             </select>
         </label>
 
         <label class="block">Description
-            <textarea name="description" maxlength="255" placeholder="Ex : Cours de paddle et de kayak de mer pour tous niveaux, encadrés par des moniteurs diplômés. Matériel fourni." class="mt-1 w-full rounded border p-2"
+            <textarea name="description" maxlength="255"
+                      placeholder="Ex : Cours de paddle et de kayak de mer pour tous niveaux, encadrés par des moniteurs diplômés. Matériel fourni."
+                      class="mt-1 w-full rounded border p-2"
                       th:text="${activite.description}"></textarea>
         </label>
 
         <label class="block">Téléphone
-            <input name="telephone" th:value="${activite.telephone}" class="mt-1 w-full rounded border p-2">
+            <input name="telephone" placeholder="Ex : 0321000000"
+                   th:value="${activite.telephone}" class="mt-1 w-full rounded border p-2">
         </label>
 
         <label class="block">Horaires
-            <input name="horaires" th:value="${activite.horaires}" placeholder="Ex : Lu-Sa 09:00-19:00" class="mt-1 w-full rounded border p-2">
+            <input name="horaires" placeholder="Ex : Lu-Sa 09:00-19:00"
+                   th:value="${activite.horaires}" class="mt-1 w-full rounded border p-2">
         </label>
 
         <fieldset class="grid grid-cols-2 gap-4">
             <legend class="mb-2 font-semibold">Adresse</legend>
-            <input name="numero" type="number" placeholder="N°" required
+            <input name="adresse.numero" type="number" placeholder="N°" required
                    th:value="${activite.adresse?.numero}" class="rounded border p-2">
-            <input name="voie" placeholder="Voie" required
+            <input name="adresse.voie" placeholder="Voie" required
                    th:value="${activite.adresse?.voie}" class="rounded border p-2">
-            <input name="codePostal" placeholder="Code postal" required
+            <input name="adresse.codePostal" placeholder="Code postal" required
                    th:value="${activite.adresse?.codePostal}" class="rounded border p-2">
-            <input name="ville" placeholder="Ville" required
+            <input name="adresse.ville" placeholder="Ville" required
                    th:value="${activite.adresse?.ville}" class="rounded border p-2">
         </fieldset>
+
+        <label class="block">Catégorie
+            <select id="categorie" name="categorie" required class="mt-1 w-full rounded border p-2">
+                <option value="" disabled th:selected="${activite.id == null}">-- Choisir --</option>
+                <option value="sport"     th:selected="${activite.sport != null}">Sport</option>
+                <option value="parc"      th:selected="${activite.parc != null}">Parc</option>
+                <option value="magasin"   th:selected="${activite.magasin != null}">Magasin</option>
+                <option value="evenement" th:selected="${activite.evenement != null}">Événement</option>
+            </select>
+        </label>
+
+        <!-- Magasin -->
+        <div data-categorie="magasin">
+            <label class="block">Type de magasin
+                <input name="typeMagasin" data-requis placeholder="Ex : Glacier"
+                       th:value="${activite.magasin?.type}" class="mt-1 w-full rounded border p-2">
+            </label>
+        </div>
+
+        <!-- Parc -->
+        <div data-categorie="parc" class="grid gap-2 sm:grid-cols-2">
+            <label><input type="checkbox" name="parcEnfant" value="true"
+                          th:checked="${activite.parc?.parcEnfant == true}"> Aire de jeux enfants</label>
+            <label><input type="checkbox" name="dispositifSportif" value="true"
+                          th:checked="${activite.parc?.dispositifSportif == true}"> Équipements sportifs</label>
+            <label><input type="checkbox" name="animauxAutorises" value="true"
+                          th:checked="${activite.parc?.animauxAutorises == true}"> Animaux autorisés</label>
+            <label><input type="checkbox" name="pointDEau" value="true"
+                          th:checked="${activite.parc?.pointDEau == true}"> Point d'eau</label>
+        </div>
+
+        <!-- Événement -->
+        <div data-categorie="evenement" class="grid gap-4 sm:grid-cols-2">
+            <label class="block">Type d'événement
+                <input name="typeEvenement" data-requis placeholder="Ex : Concert"
+                       th:value="${activite.evenement?.type}" class="mt-1 w-full rounded border p-2">
+            </label>
+            <label class="block">Prix (€)
+                <input type="number" min="0" name="prix" data-requis placeholder="Ex : 10"
+                       th:value="${activite.evenement?.prix}" class="mt-1 w-full rounded border p-2">
+            </label>
+            <label class="block">Date de début
+                <input type="date" name="dateDebut" data-requis
+                       th:value="${activite.evenement?.dateDebut}" class="mt-1 w-full rounded border p-2">
+            </label>
+            <label class="block">Date de fin
+                <input type="date" name="dateFin" data-requis
+                       th:value="${activite.evenement?.dateFin}" class="mt-1 w-full rounded border p-2">
+            </label>
+        </div>
 
         <button type="submit" class="rounded-full bg-emerald-600 px-6 py-2 text-white hover:bg-emerald-700">
             Enregistrer
         </button>
     </form>
 </main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const select = document.getElementById('categorie');
+
+        function majCategorie() {
+            document.querySelectorAll('[data-categorie]').forEach(bloc => {
+                const visible = bloc.dataset.categorie === select.value;
+                bloc.style.display = visible ? '' : 'none';
+                // Les champs obligatoires ne le sont que si leur bloc est affiché
+                bloc.querySelectorAll('[data-requis]').forEach(champ => champ.required = visible);
+            });
+        }
+
+        select.addEventListener('change', majCategorie);
+        majCategorie();
+    });
+</script>
 </body>
 </html>
