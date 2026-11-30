@@ -38,33 +38,48 @@
         </div>
     </nav>
 
-    <!-- VacationRental = annonce de la location -->
+    <!-- VacationRental = annonce de location -->
     <main vocab="https://schema.org/" typeof="VacationRental" class="mx-auto max-w-6xl px-4 py-8">
 
         <meta property="identifier" th:content="${logement.id}"/>
 
-        <a th:href="@{/logement}" class="text-sm font-medium text-emerald-700 hover:underline">← Tous les logements</a>
+        <a th:href="@{/logement}" class="text-sm font-medium text-emerald-700 hover:underline">
+            ← Tous les logements
+        </a>
 
         <!-- Messages de retour après modification ou erreur de suppression -->
-        <div th:if="${success}" th:text="${success}"
-             class="mt-4 rounded-2xl bg-green-100 p-4 font-medium text-green-800">
-        </div>
-        <div th:if="${erreur}" th:text="${erreur}"
-             class="mt-4 rounded-2xl bg-red-100 p-4 font-medium text-red-700">
-        </div>
+        <div th:if="${success}" th:text="${success}" class="mt-4 rounded-2xl bg-green-100 p-4 font-medium text-green-800"></div>
+        <div th:if="${erreur}" th:text="${erreur}" class="mt-4 rounded-2xl bg-red-100 p-4 font-medium text-red-700"></div>
 
         <!-- Titre + adresse -->
         <div class="mt-4">
-            <h1 class="text-3xl font-bold text-slate-900" th:text="${logement.nom ?: logement.type}">Nom</h1>
-            <p class="mt-1 text-slate-500 capitalize" th:if="${logement.nom != null and logement.type != null}" th:text="${logement.type}">Type</p>
-            <p th:if="${logement.adresse != null}" class="mt-2 text-slate-600"
-                th:text="|${logement.adresse.numero ?: ''} ${logement.adresse.voie ?: ''}, ${logement.adresse.codePostal ?: ''} ${logement.adresse.ville ?: ''}|">Adresse</p>
-        </div>
-        <div th:if="${logement.imageUrl != null and !logement.imageUrl.isBlank()}"
-            class="mt-6 overflow-hidden rounded-3xl bg-white shadow-sm">
-            <img th:src="@{${logement.imageUrl}}"
-                th:alt="${logement.nom ?: logement.type}"
-                class="max-h-[420px] w-full object-cover">
+            <h1 class="text-3xl font-bold text-slate-900" property="name" th:text="${logement.nom ?: logement.type}">
+                Nom
+            </h1>
+
+            <p class="mt-1 text-slate-500 capitalize"
+               th:if="${logement.nom != null and logement.type != null}"
+               th:text="${logement.type}">
+                Type
+            </p>
+
+            <div th:if="${logement.adresse != null}" property="address" typeof="PostalAddress" class="mt-2 text-slate-600">
+                <span property="streetAddress" th:text="|${logement.adresse.numero ?: ''} ${logement.adresse.voie ?: ''}|">
+                    Rue
+                </span>
+                <span property="postalCode" th:text="${logement.adresse.codePostal}">
+                    Code postal
+                </span>
+                <span property="addressLocality" th:text="${logement.adresse.ville}">
+                    Ville
+                </span>
+                <meta property="addressCountry" content="FR"/>
+            </div>
+
+            <img property="image"
+                 th:src="@{${logement.imageUrl}}"
+                 th:alt="${logement.nom ?: logement.type}"
+                 class="max-h-[420px] w-full object-cover">
         </div>
 
         <div class="mt-8 grid gap-8 lg:grid-cols-3">
@@ -85,11 +100,11 @@
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div class="rounded-xl border border-slate-200 p-5">
                             <p class="font-semibold"
-                                th:text="|Numéro de téléphone : ${logement.proprietaire.telephone ?: 'Non renseigné'}|"></p>
+                               th:text="|Numéro de téléphone : ${logement.proprietaire.telephone ?: 'Non renseigné'}|"></p>
                         </div>
                         <div class="rounded-xl border border-slate-200 p-5">
                             <p class="font-semibold"
-                                th:text="|Adresse mail : ${logement.proprietaire.email ?: 'Non renseignée'}|"></p>
+                               th:text="|Adresse mail : ${logement.proprietaire.email ?: 'Non renseignée'}|"></p>
                         </div>
                     </div>
                 </section>
@@ -97,56 +112,167 @@
                 <!-- Accomodation = logement lui-même (avec infos) -->
                 <div property="containsPlace" typeof="Accommodation" class="space-y-8">
 
+                    <meta th:if="${logement.animauxAutorises != null}" property="petsAllowed" th:content="${logement.animauxAutorises}"/>
+
                     <!-- Couchages -->
                     <section class="rounded-2xl bg-white p-6 shadow-sm">
                         <h2 class="mb-4 text-xl font-semibold text-slate-900">Couchages</h2>
 
-                        <p class="mb-4 text-slate-600"
-                        th:text="|Jusqu'à ${(logement.nbLitSimple ?: 0) + (logement.nbLitDouble ?: 0) * 2} voyageur(s)|">
-                            Jusqu'à 0 voyageur
-                        </p>
+                        <div property="occupancy" typeof="QuantitativeValue">
+                            <meta property="value" th:content="${(logement.nbLitSimple ?: 0) + (logement.nbLitDouble ?: 0) * 2}"/>
+                            <meta property="unitCode" content="C62"/>
 
-                <!-- Équipements : cohérents avec la BDD et le formulaire -->
-                <section th:if="${logement.climatisation != null or logement.chauffage != null
-                  or logement.piscine == true or logement.balcon == true or logement.garage == true}"
-                    class="rounded-2xl bg-white p-6 shadow-sm">
-                    <h2 class="mb-4 text-xl font-semibold text-slate-900">Équipements</h2>
-                    <ul class="grid gap-4 sm:grid-cols-2 text-slate-700">
-                        <li th:if="${logement.climatisation != null and !logement.climatisation.isBlank()}"
-                            th:text="|Climatisation : ${logement.climatisation}|">Climatisation</li>
-                        <li th:if="${logement.chauffage != null and !logement.chauffage.isBlank()}"
-                            th:text="|Chauffage : ${logement.chauffage}|">Chauffage</li>
-                        <li th:if="${logement.piscine == true}"
-                            th:text="|Piscine${logement.piscineType != null and !logement.piscineType.isBlank() ? ' (' + logement.piscineType + ')' : ''}${logement.piscineCouverte == true ? ' – couverte' : ''}${logement.piscineNettoyage != null and !logement.piscineNettoyage.isBlank() ? ' – nettoyage : ' + logement.piscineNettoyage : ''}|">
-                            Piscine</li>
-                        <li th:if="${logement.garage == true}"
-                            th:text="${logement.garageHauteur != null} ? |Garage (hauteur ${logement.garageHauteur} cm)| : 'Garage'">
-                            Garage</li>
-                        <li th:if="${logement.balcon == true}">Balcon</li>
-                    </ul>
-                </section>
+                            <p class="mb-4 text-slate-600"
+                               th:text="|Jusqu'à ${(logement.nbLitSimple ?: 0) + (logement.nbLitDouble ?: 0) * 2} voyageur(s)|">
+                                Jusqu'à 0 voyageur
+                            </p>
+                        </div>
+                    </section>
 
-                <!-- Caractéristiques & informations -->
-                <section class="rounded-2xl bg-white p-6 shadow-sm">
-                    <h2 class="mb-4 text-xl font-semibold text-slate-900">Informations</h2>
-                    <ul class="grid gap-3 sm:grid-cols-2 text-slate-700">
-                        <li th:if="${logement.surfaceHabitable != null}"
-                            th:text="|Surface habitable : ${logement.surfaceHabitable} m²|"></li>
-                        <li th:if="${logement.surfaceTotale != null}"
-                            th:text="|Surface totale : ${logement.surfaceTotale} m²|"></li>
-                        <li th:if="${logement.nbEtages != null}"
-                            th:text="|Nombre d'étages : ${logement.nbEtages}|"></li>
-                        <li th:if="${logement.exposition != null and !logement.exposition.isBlank()}"
-                            th:text="|Exposition : ${logement.exposition}|"></li>
-                        <li th:if="${logement.distanceRoute != null}"
-                            th:text="|Distance de la route : ${logement.distanceRoute} m|"></li>
-                        <li th:if="${logement.wifi == true}">Wi-Fi</li>
-                        <li th:if="${logement.television == true}">Télévision</li>
-                        <li th:if="${logement.salleDeBainEtWcSepares == true}">Salle de bain et WC séparés</li>
-                        <li th:if="${logement.animauxAutorises == true}">Animaux autorisés</li>
-                        <li th:if="${logement.amenagementPersonneAMobiliteReduite == true}">Aménagement PMR</li>
-                    </ul>
-                </section>
+                    <!-- Équipements : cohérents avec la BDD et le formulaire -->
+                    <section th:if="${logement.climatisation != null or logement.chauffage != null
+                        or logement.piscine == true or logement.balcon == true or logement.garage == true}"
+                        class="rounded-2xl bg-white p-6 shadow-sm">
+                        <h2 class="mb-4 text-xl font-semibold text-slate-900">Équipements</h2>
+                        <ul class="grid gap-4 sm:grid-cols-2 text-slate-700">
+
+                            <!-- Climatisation -->
+                            <li th:if="${logement.climatisation != null and !logement.climatisation.isBlank()}"
+                                property="amenityFeature"
+                                typeof="LocationFeatureSpecification">
+                                <meta property="name" content="ac"/>
+                                <meta property="value" content="true"/>
+                                <span th:text="|Climatisation : ${logement.climatisation}|"></span>
+                            </li>
+
+                            <!-- Chauffage -->
+                            <li th:if="${logement.chauffage != null and !logement.chauffage.isBlank()}"
+                                property="amenityFeature"
+                                typeof="LocationFeatureSpecification">
+                                <meta property="name" content="heating"/>
+                                <meta property="value" content="true"/>
+                                <span th:text="|Chauffage : ${logement.chauffage}|"></span>
+                            </li>
+
+                            <!-- Piscine -->
+                            <li th:if="${logement.piscine == true}"
+                                property="amenityFeature"
+                                typeof="LocationFeatureSpecification">
+
+                                <meta property="name" content="pool"/>
+                                <meta property="value" content="true"/>
+
+                                Piscine
+
+                                <span th:if="${logement.piscineType != null and !logement.piscineType.isBlank()}">
+                                    (<span th:text="${logement.piscineType}"></span>)
+                                </span>
+
+                                <span th:if="${logement.piscineCouverte == true}">
+                                    - couverte
+                                </span>
+
+                                <span th:if="${logement.piscineNettoyage != null and !logement.piscineNettoyage.isBlank()}">
+                                    - nettoyage : <span th:text="${logement.piscineNettoyage}"></span>
+                                </span>
+                            </li>
+
+                            <!-- Garage -->
+                            <li th:if="${logement.garage == true}"
+                                property="amenityFeature"
+                                typeof="LocationFeatureSpecification">
+
+                                <meta property="name" content="garage"/>
+                                <meta property="value" content="true"/>
+
+                                Garage
+
+                                <span th:if="${logement.garageHauteur != null}">
+                                    (hauteur : <span th:text="${logement.garageHauteur}"></span> cm)
+                                </span>
+                            </li>
+
+                            <!-- Balcon -->
+                            <li th:if="${logement.balcon == true}"
+                                property="amenityFeature"
+                                typeof="LocationFeatureSpecification">
+                                <meta property="name" content="balcony"/>
+                                <meta property="value" content="true"/>
+                                Balcon
+                            </li>
+                        </ul>
+                    </section>
+
+                    <!-- Caractéristiques & informations -->
+                    <section class="rounded-2xl bg-white p-6 shadow-sm">
+                        <h2 class="mb-4 text-xl font-semibold text-slate-900">Informations</h2>
+                        <ul class="grid gap-3 sm:grid-cols-2 text-slate-700">
+                            <li th:if="${logement.surfaceHabitable != null}">
+                                <span>Surface habitable : </span>
+                                <span property="floorSize" typeof="QuantitativeValue">
+                                    <meta property="value" th:content="${logement.surfaceHabitable}"/>
+                                    <meta property="unitCode" content="MTK"/>
+                                    <span th:text="|${logement.surfaceHabitable} m²|">0 m²</span>
+                                </span>
+                            </li>
+                            <!-- Surface totale -->
+                            <li th:if="${logement.surfaceTotale != null}"
+                                th:text="|Surface totale : ${logement.surfaceTotale} m²|"></li>
+
+                            <!-- Nombre d'étages -->
+                            <li th:if="${logement.nbEtages != null}"
+                                th:text="|${logement.nbEtages} étage(s)|"></li>
+
+                            <!-- Exposition -->
+                            <li th:if="${logement.exposition != null}"
+                                th:text="|Exposition : ${logement.exposition}|"></li>
+
+                            <!-- Distance à la route -->
+                            <li th:if="${logement.distanceRoute != null}"
+                                th:text="|À ${logement.distanceRoute} m de la route|"></li>
+
+                            <!-- Wi-Fi -->
+                            <li th:if="${logement.wifi == true}"
+                                property="amenityFeature" typeof="LocationFeatureSpecification">
+                                <meta property="name" content="wifi"/>
+                                <meta property="value" content="true"/>
+                                Wi-Fi
+                            </li>
+
+                            <!-- Télévision -->
+                            <li th:if="${logement.television == true}"
+                                property="amenityFeature"
+                                typeof="LocationFeatureSpecification">
+                                <meta property="name" content="tv"/>
+                                <meta property="value" content="true"/>
+                                Télévision
+                            </li>
+
+                            <!-- Salle de bain et WC séparés -->
+                            <li th:if="${logement.salleDeBainEtWcSepares == true}"
+                                property="amenityFeature"
+                                typeof="LocationFeatureSpecification">
+                                <meta property="name" content="Salle de bain et WC séparés"/>
+                                <meta property="value" content="true"/>
+                                Salle de bain et WC séparés
+                            </li>
+
+                            <!-- Animaux autorisés -->
+                            <li th:if="${logement.animauxAutorises == true}">
+                                Animaux autorisés
+                            </li>
+
+                            <!-- Accessibilité PMR -->
+                            <li th:if="${logement.amenagementPersonneAMobiliteReduite == true}"
+                                property="amenityFeature"
+                                typeof="LocationFeatureSpecification">
+                                <meta property="name" content="wheelchairAccessible"/>
+                                <meta property="value" content="true"/>
+                                Aménagement pour personnes à mobilité réduite
+                            </li>
+                        </ul>
+                    </section>
+                </div>
             </div>
 
             <!-- ===== Colonne droite : prix + réservation + calendrier ===== -->
@@ -159,6 +285,12 @@
                         </span>
                         / nuit
                     </p>
+
+                    <div th:if="${logement.montantParNuit != null}" property="makesOffer" typeof="Offer">
+                        <meta property="price" th:content="${logement.montantParNuit}"/>
+                        <meta property="priceCurrency" content="EUR"/>
+                        <meta property="description" content="Prix par nuit"/>
+                    </div>
 
                     <!-- Si c'est un visiteur / locataire -->
                     <div th:unless="${estProprietaire}" class="mt-6">
