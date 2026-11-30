@@ -22,6 +22,7 @@
                 <li><a th:href="@{/profil}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Profil</a></li>
                 <li><a th:href="@{/logement}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Logements</a></li>
                 <li><a th:href="@{/creeLogement}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Ajouter un logement</a></li>
+                <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Admin</a></li>
             </ul>
         </div>
     </nav>
