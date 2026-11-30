@@ -37,7 +37,11 @@
         </div>
     </nav>
 
-    <main class="mx-auto max-w-6xl px-4 py-12">
+    <main vocab="https://schema.org/" typeof="CollectionPage" class="mx-auto max-w-6xl px-4 py-12">
+
+        <meta property="name" content="Logements – AlloFraicheur"/>
+        <meta property="description" content="Découvrez les logements proposés par AlloFraicheur."/>
+
         <h1 class="mb-8 text-3xl font-extrabold text-emerald-800" th:text="${enRecherche} ? 'Logements disponibles' : 'Tous les logements'">Tous les logements</h1>
         <p th:if="${#lists.isEmpty(logements)}" class="text-slate-500">Aucun logement pour le moment.</p>
 
@@ -98,24 +102,64 @@
 
         <br>
 
-        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            <a th:each="l : ${logements}" th:href="@{/logement/{id}(id=${l.id})}"
-                class="group block max-w-sm overflow-hidden rounded-lg bg-white shadow transition-transform duration-300 hover:scale-105 hover:shadow-xl">
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" property="mainEntity" typeof="ItemList">
 
-                <div class="relative h-40 bg-gradient-to-r from-amber-200 to-rose-200">
-                    <div class="absolute inset-0 flex items-end bg-gradient-to-t from-black/40 p-3">
-                        <span class="font-semibold text-white" th:text="|${l.montantParNuit} € / nuit|">Prix</span>
+            <meta property="numberOfItems" th:content="${#lists.size(logements)}"/>
+
+            <a th:each="l, iter : ${logements}"
+               th:href="@{/logement/{id}(id=${l.id})}"
+               property="itemListElement"
+               typeof="ListItem"
+               th:content="${l.nom}"
+               class="group block max-w-sm overflow-hidden rounded-lg bg-white shadow transition-transform duration-300 hover:scale-105 hover:shadow-xl">
+
+                <meta property="position" th:content="${iter.count}"/>
+
+                <div property="item" typeof="VacationRental">
+
+                    <meta property="url" th:content="@{/logement/{id}(id=${l.id})}"/>
+
+                    <div class="relative h-40 bg-gradient-to-r from-amber-200 to-rose-200">
+                        <div class="absolute inset-0 flex items-end bg-gradient-to-t from-black/40 p-3">
+                            <span class="font-semibold text-white" th:text="|${l.montantParNuit} € / nuit|">
+                                Prix
+                            </span>
+                        </div>
                     </div>
-                </div>
 
-                <div class="p-4">
-                    <h3 class="font-semibold transition group-hover:text-emerald-700" th:text="${l.nom}">Nom</h3>
-                    <p class="text-sm text-slate-500"
-                        th:text="${l.type}">Type</p>
-                    <p th:if="${l.adresse != null}" class="text-sm text-slate-500"
-                        th:text="|${l.adresse.numero} ${l.adresse.voie}, ${l.adresse.ville}|">Adresse</p>
-                    <p class="text-sm text-slate-500"
-                        th:text="|${l.nbLitSimple} lit(s) simple(s) · ${l.nbLitDouble} lit(s) double(s)|">Lits</p>
+                    <div class="p-4">
+                        <h3 property="name" class="font-semibold transition group-hover:text-emerald-700" th:text="${l.nom}">
+                            Nom
+                        </h3>
+
+                        <p class="text-sm text-slate-500" th:text="${l.type}">
+                            Type
+                        </p>
+
+                        <div th:if="${l.adresse != null}" property="address" typeof="PostalAddress" class="text-sm text-slate-500">
+                            <span property="streetAddress" th:text="|${l.adresse.numero} ${l.adresse.voie}|">
+                                Adresse
+                            </span>,
+
+                            <span property="addressLocality" th:text="${l.adresse.ville}">
+                                Ville
+                            </span>
+
+                            <meta property="postalCode" th:content="${l.adresse.codePostal}"/>
+
+                            <meta property="addressCountry" content="FR"/>
+                        </div>
+
+                        <p class="text-sm text-slate-500"
+                           th:text="|${l.nbLitSimple} lit(s) simple(s) · ${l.nbLitDouble} lit(s) double(s)|">
+                            Lits
+                        </p>
+
+                        <div property="makesOffer" typeof="Offer">
+                            <meta property="price" th:content="${l.montantParNuit}"/>
+                            <meta property="priceCurrency" content="EUR"/>
+                        </div>
+                    </div>
                 </div>
             </a>
         </div>
