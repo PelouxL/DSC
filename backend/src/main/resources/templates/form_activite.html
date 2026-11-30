@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="fr" xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${activite.id == null} ? 'Nouvelle activité – AlloFraicheur' : 'Modifier l\'activité – AlloFraicheur'">Activité – AlloFraicheur</title>
+    <title
+        th:text="${activite.id == null} ? 'Nouvelle activité – AlloFraicheur' : 'Modifier l\'activité – AlloFraicheur'">
+        Activité – AlloFraicheur</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style type="text/tailwindcss">
         @layer components {
@@ -29,24 +30,46 @@
         class="sticky top-0 z-20 border-b border-emerald-100 bg-white/80 backdrop-blur">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3">
             <a th:href="@{/}" class="flex items-center gap-2 text-xl font-bold text-emerald-700">
-                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white shadow-md shadow-emerald-600/30">❄</span>
+                <span
+                    class="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white shadow-md shadow-emerald-600/30">❄</span>
                 AlloFraicheur
             </a>
             <ul class="flex flex-wrap items-center gap-1 text-sm font-medium text-slate-700">
-                <li><a th:href="@{/}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Accueil</a></li>
-                <li><a th:href="@{/profil}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Profil</a></li>
-                <li><a th:href="@{/info}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">À propos</a></li>
-                <li><a th:href="@{/logement}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Logements</a></li>
-                <li><a th:href="@{/activites}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Activités</a></li>
-                <li><a th:href="@{/creeLogement}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Ajouter un logement</a></li>
-                <li sec:authorize="!isAuthenticated()"><a th:href="@{/formConnexion}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se connecter</a></li>
+                <li><a th:href="@{/}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Accueil</a>
+                </li>
+                <li><a th:href="@{/profil}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Profil</a>
+                </li>
+                <li><a th:href="@{/info}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">À
+                        propos</a></li>
+                <li><a th:href="@{/logement}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Logements</a>
+                </li>
+                <li><a th:href="@{/activites}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Activités</a>
+                </li>
+                <li><a th:href="@{/creeLogement}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Ajouter un
+                        logement</a></li>
+                <li sec:authorize="hasRole('ADMIN')">
+                    <a th:href="@{/admin}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Admin</a>
+                </li>
+                <li sec:authorize="!isAuthenticated()"><a th:href="@{/formConnexion}"
+                        class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se
+                        connecter</a></li>
                 <li sec:authorize="isAuthenticated()">
                     <form th:action="@{/logout}" method="post">
-                        <button type="submit" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se déconnecter</button>
+                        <button type="submit"
+                            class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se
+                            déconnecter</button>
                     </form>
                 </li>
                 <li sec:authorize="!isAuthenticated()">
-                    <a th:href="@{/formInscription}" class="rounded-full bg-emerald-600 px-4 py-2 text-white shadow-sm transition hover:bg-emerald-700">Inscription</a>
+                    <a th:href="@{/formInscription}"
+                        class="rounded-full bg-emerald-600 px-4 py-2 text-white shadow-sm transition hover:bg-emerald-700">Inscription</a>
                 </li>
             </ul>
         </div>
@@ -55,22 +78,28 @@
     <main class="mx-auto max-w-3xl px-4 py-8">
 
         <!-- ===== En-tête ===== -->
-        <header class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-emerald-500 to-teal-500 p-8 text-white shadow-xl shadow-emerald-900/10">
+        <header
+            class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-emerald-500 to-teal-500 p-8 text-white shadow-xl shadow-emerald-900/10">
             <div class="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10"></div>
             <div class="relative">
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold uppercase tracking-wider ring-1 ring-white/30 backdrop-blur">
+                <span
+                    class="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold uppercase tracking-wider ring-1 ring-white/30 backdrop-blur">
                     🔐 Administration
                 </span>
                 <h1 class="mt-4 text-3xl font-bold"
                     th:text="${activite.id == null} ? 'Nouvelle activité' : 'Modifier l\'activité'">Activité</h1>
-                <p class="mt-2 text-emerald-50">Les champs marqués <span class="font-semibold">*</span> sont obligatoires.</p>
+                <p class="mt-2 text-emerald-50">Les champs marqués <span class="font-semibold">*</span> sont
+                    obligatoires.</p>
             </div>
         </header>
 
         <!-- Erreur -->
         <div th:if="${error}" role="alert"
             class="mt-6 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
-            <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
             <p th:text="${error}">Erreur</p>
         </div>
 
@@ -86,15 +115,15 @@
                 <div class="space-y-5">
                     <label class="block">
                         <span class="etiquette obligatoire">Nom</span>
-                        <input name="nom" required placeholder="Ex : Club Nautique"
-                               th:value="${activite.nom}" class="champ">
+                        <input name="nom" required placeholder="Ex : Club Nautique" th:value="${activite.nom}"
+                            class="champ">
                     </label>
 
                     <label class="block">
                         <span class="etiquette obligatoire">Secteur</span>
                         <select name="secteur.id" required class="champ">
                             <option th:each="s : ${secteurs}" th:value="${s.id}" th:text="${s.nom}"
-                                    th:selected="${activite.secteur != null and activite.secteur.id == s.id}"></option>
+                                th:selected="${activite.secteur != null and activite.secteur.id == s.id}"></option>
                         </select>
                     </label>
 
@@ -104,9 +133,8 @@
                             <span id="compteur" class="text-xs text-slate-400">0 / 255</span>
                         </span>
                         <textarea id="description" name="description" maxlength="255" rows="4"
-                                  placeholder="Ex : Cours de paddle et de kayak de mer pour tous niveaux, encadrés par des moniteurs diplômés. Matériel fourni."
-                                  class="champ resize-y"
-                                  th:text="${activite.description}"></textarea>
+                            placeholder="Ex : Cours de paddle et de kayak de mer pour tous niveaux, encadrés par des moniteurs diplômés. Matériel fourni."
+                            class="champ resize-y" th:text="${activite.description}"></textarea>
                     </label>
                 </div>
             </section>
@@ -118,12 +146,12 @@
                     <label class="block">
                         <span class="etiquette">Téléphone</span>
                         <input type="tel" name="telephone" placeholder="Ex : 0321000000"
-                               th:value="${activite.telephone}" class="champ">
+                            th:value="${activite.telephone}" class="champ">
                     </label>
                     <label class="block">
                         <span class="etiquette">Horaires</span>
-                        <input name="horaires" placeholder="Ex : Lu-Sa 09:00-19:00"
-                               th:value="${activite.horaires}" class="champ">
+                        <input name="horaires" placeholder="Ex : Lu-Sa 09:00-19:00" th:value="${activite.horaires}"
+                            class="champ">
                     </label>
                 </div>
             </section>
@@ -131,28 +159,29 @@
             <!-- ===== Adresse ===== -->
             <fieldset class="carte">
                 <legend class="sr-only">Adresse</legend>
-                <h2 class="titre" aria-hidden="true"><span class="h-6 w-1.5 rounded-full bg-emerald-500"></span>Adresse</h2>
+                <h2 class="titre" aria-hidden="true"><span class="h-6 w-1.5 rounded-full bg-emerald-500"></span>Adresse
+                </h2>
                 <div class="grid gap-5 sm:grid-cols-4">
                     <label class="block">
                         <span class="etiquette obligatoire">N°</span>
                         <input name="adresse.numero" type="number" min="0" placeholder="12" required
-                               th:value="${activite.adresse?.numero}" class="champ">
+                            th:value="${activite.adresse?.numero}" class="champ">
                     </label>
                     <label class="block sm:col-span-3">
                         <span class="etiquette obligatoire">Voie</span>
                         <input name="adresse.voie" placeholder="Ex : Boulevard Sainte-Beuve" required
-                               th:value="${activite.adresse?.voie}" class="champ">
+                            th:value="${activite.adresse?.voie}" class="champ">
                     </label>
                     <label class="block">
                         <span class="etiquette obligatoire">Code postal</span>
-                        <input name="adresse.codePostal" placeholder="62200" required
-                               inputmode="numeric" pattern="[0-9]{5}" title="5 chiffres"
-                               th:value="${activite.adresse?.codePostal}" class="champ">
+                        <input name="adresse.codePostal" placeholder="62200" required inputmode="numeric"
+                            pattern="[0-9]{5}" title="5 chiffres" th:value="${activite.adresse?.codePostal}"
+                            class="champ">
                     </label>
                     <label class="block sm:col-span-3">
                         <span class="etiquette obligatoire">Ville</span>
                         <input name="adresse.ville" placeholder="Ex : Boulogne-sur-Mer" required
-                               th:value="${activite.adresse?.ville}" class="champ">
+                            th:value="${activite.adresse?.ville}" class="champ">
                     </label>
                 </div>
             </fieldset>
@@ -160,24 +189,34 @@
             <!-- ===== Catégorie ===== -->
             <fieldset class="carte">
                 <legend class="sr-only">Catégorie</legend>
-                <h2 class="titre" aria-hidden="true"><span class="h-6 w-1.5 rounded-full bg-emerald-500"></span>Catégorie <span class="text-red-500">*</span></h2>
+                <h2 class="titre" aria-hidden="true"><span
+                        class="h-6 w-1.5 rounded-full bg-emerald-500"></span>Catégorie <span
+                        class="text-red-500">*</span></h2>
 
                 <!-- Choix sous forme de tuiles (même name / value qu'avant) -->
                 <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    <label class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-slate-200 p-4 text-center transition hover:border-emerald-300 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50">
-                        <input type="radio" name="categorie" value="sport" required class="sr-only" th:checked="${activite.sport != null}">
+                    <label
+                        class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-slate-200 p-4 text-center transition hover:border-emerald-300 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50">
+                        <input type="radio" name="categorie" value="sport" required class="sr-only"
+                            th:checked="${activite.sport != null}">
                         <span class="text-3xl">🏃</span><span class="text-sm font-semibold">Sport</span>
                     </label>
-                    <label class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-slate-200 p-4 text-center transition hover:border-emerald-300 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50">
-                        <input type="radio" name="categorie" value="parc" class="sr-only" th:checked="${activite.parc != null}">
+                    <label
+                        class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-slate-200 p-4 text-center transition hover:border-emerald-300 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50">
+                        <input type="radio" name="categorie" value="parc" class="sr-only"
+                            th:checked="${activite.parc != null}">
                         <span class="text-3xl">🌳</span><span class="text-sm font-semibold">Parc</span>
                     </label>
-                    <label class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-slate-200 p-4 text-center transition hover:border-emerald-300 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50">
-                        <input type="radio" name="categorie" value="magasin" class="sr-only" th:checked="${activite.magasin != null}">
+                    <label
+                        class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-slate-200 p-4 text-center transition hover:border-emerald-300 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50">
+                        <input type="radio" name="categorie" value="magasin" class="sr-only"
+                            th:checked="${activite.magasin != null}">
                         <span class="text-3xl">🛍️</span><span class="text-sm font-semibold">Magasin</span>
                     </label>
-                    <label class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-slate-200 p-4 text-center transition hover:border-emerald-300 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50">
-                        <input type="radio" name="categorie" value="evenement" class="sr-only" th:checked="${activite.evenement != null}">
+                    <label
+                        class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-slate-200 p-4 text-center transition hover:border-emerald-300 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50">
+                        <input type="radio" name="categorie" value="evenement" class="sr-only"
+                            th:checked="${activite.evenement != null}">
                         <span class="text-3xl">🎉</span><span class="text-sm font-semibold">Événement</span>
                     </label>
                 </div>
@@ -187,7 +226,7 @@
                     <label class="block">
                         <span class="etiquette obligatoire">Type de magasin</span>
                         <input name="typeMagasin" data-requis placeholder="Ex : Glacier"
-                               th:value="${activite.magasin?.type}" class="champ">
+                            th:value="${activite.magasin?.type}" class="champ">
                     </label>
                 </div>
 
@@ -195,24 +234,30 @@
                 <div data-categorie="parc" class="mt-6 border-t border-slate-100 pt-6">
                     <p class="etiquette mb-3">Équipements disponibles</p>
                     <div class="grid gap-3 sm:grid-cols-2">
-                        <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50 has-[:checked]:border-emerald-400 has-[:checked]:bg-emerald-50">
+                        <label
+                            class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50 has-[:checked]:border-emerald-400 has-[:checked]:bg-emerald-50">
                             <input type="checkbox" name="parcEnfant" value="true" class="h-4 w-4 accent-emerald-600"
-                                   th:checked="${activite.parc?.parcEnfant == true}">
+                                th:checked="${activite.parc?.parcEnfant == true}">
                             <span>🛝 Aire de jeux enfants</span>
                         </label>
-                        <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50 has-[:checked]:border-emerald-400 has-[:checked]:bg-emerald-50">
-                            <input type="checkbox" name="dispositifSportif" value="true" class="h-4 w-4 accent-emerald-600"
-                                   th:checked="${activite.parc?.dispositifSportif == true}">
+                        <label
+                            class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50 has-[:checked]:border-emerald-400 has-[:checked]:bg-emerald-50">
+                            <input type="checkbox" name="dispositifSportif" value="true"
+                                class="h-4 w-4 accent-emerald-600"
+                                th:checked="${activite.parc?.dispositifSportif == true}">
                             <span>🏋️ Équipements sportifs</span>
                         </label>
-                        <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50 has-[:checked]:border-emerald-400 has-[:checked]:bg-emerald-50">
-                            <input type="checkbox" name="animauxAutorises" value="true" class="h-4 w-4 accent-emerald-600"
-                                   th:checked="${activite.parc?.animauxAutorises == true}">
+                        <label
+                            class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50 has-[:checked]:border-emerald-400 has-[:checked]:bg-emerald-50">
+                            <input type="checkbox" name="animauxAutorises" value="true"
+                                class="h-4 w-4 accent-emerald-600"
+                                th:checked="${activite.parc?.animauxAutorises == true}">
                             <span>🐕 Animaux autorisés</span>
                         </label>
-                        <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50 has-[:checked]:border-emerald-400 has-[:checked]:bg-emerald-50">
+                        <label
+                            class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 transition hover:bg-slate-50 has-[:checked]:border-emerald-400 has-[:checked]:bg-emerald-50">
                             <input type="checkbox" name="pointDEau" value="true" class="h-4 w-4 accent-emerald-600"
-                                   th:checked="${activite.parc?.pointDEau == true}">
+                                th:checked="${activite.parc?.pointDEau == true}">
                             <span>💧 Point d'eau</span>
                         </label>
                     </div>
@@ -223,25 +268,26 @@
                     <label class="block">
                         <span class="etiquette obligatoire">Type d'événement</span>
                         <input name="typeEvenement" data-requis placeholder="Ex : Concert"
-                               th:value="${activite.evenement?.type}" class="champ">
+                            th:value="${activite.evenement?.type}" class="champ">
                     </label>
                     <label class="block">
                         <span class="etiquette obligatoire">Prix</span>
                         <span class="relative block">
                             <input type="number" min="0" name="prix" data-requis placeholder="0 = gratuit"
-                                   th:value="${activite.evenement?.prix}" class="champ pr-10">
-                            <span class="pointer-events-none absolute right-4 top-1/2 mt-0.5 -translate-y-1/2 text-slate-400">€</span>
+                                th:value="${activite.evenement?.prix}" class="champ pr-10">
+                            <span
+                                class="pointer-events-none absolute right-4 top-1/2 mt-0.5 -translate-y-1/2 text-slate-400">€</span>
                         </span>
                     </label>
                     <label class="block">
                         <span class="etiquette obligatoire">Date de début</span>
                         <input type="date" id="dateDebut" name="dateDebut" data-requis
-                               th:value="${activite.evenement?.dateDebut}" class="champ">
+                            th:value="${activite.evenement?.dateDebut}" class="champ">
                     </label>
                     <label class="block">
                         <span class="etiquette obligatoire">Date de fin</span>
                         <input type="date" id="dateFin" name="dateFin" data-requis
-                               th:value="${activite.evenement?.dateFin}" class="champ">
+                            th:value="${activite.evenement?.dateFin}" class="champ">
                     </label>
                 </div>
             </fieldset>
@@ -254,7 +300,9 @@
                 </button>
                 <button type="submit"
                     class="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 px-8 py-2.5 font-semibold text-white shadow-md shadow-emerald-600/30 transition hover:bg-emerald-700">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
                     Enregistrer
                 </button>
             </div>
