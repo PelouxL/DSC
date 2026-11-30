@@ -180,7 +180,6 @@
                 <div th:each="r : ${mesReservations}"
                      class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 p-4 sm:flex-row sm:items-center">
                     <div class="flex items-center gap-4">
-                        <!-- Vignette du logement si une photo est enregistrée -->
                         <a th:if="${r.logement.imageUrl != null and !r.logement.imageUrl.isBlank()}"
                            th:href="@{/logement/{id}(id=${r.logement.id})}"
                            class="hidden shrink-0 overflow-hidden rounded-xl sm:block">
@@ -220,6 +219,7 @@
                             XML
                         </a>
                         <button type="button"
+                                th:if="${r.dateDebut != null and !r.dateDebut.isBefore(#temporals.createToday())}"
                                 th:attr="data-action=@{/profil/reservation/{id}/annuler(id=${r.id})},
                                          data-logement=${r.logement.nom ?: r.logement.type},
                                          data-dates=|du ${#temporals.format(r.dateDebut, 'dd/MM/yyyy')} au ${#temporals.format(r.dateFin, 'dd/MM/yyyy')}|"
@@ -249,7 +249,6 @@
 
                     <div>
                         <a th:href="@{/logement/{id}(id=${l.id})}" class="group block">
-                            <!-- Photo du logement si présente, sinon dégradé par défaut -->
                             <div class="relative h-32 bg-gradient-to-r from-amber-200 to-rose-200">
                                 <img th:if="${l.imageUrl != null and !l.imageUrl.isBlank()}"
                                      th:src="@{${l.imageUrl}}"
@@ -349,17 +348,17 @@
 
             <div class="mt-6 flex flex-wrap justify-end gap-3">
                 <button type="button" id="btn-fermer-modale"
-                        class="rounded-full border border-slate-300 bg-white px-5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+                        class="rounded-full bg-emerald-600 px-5 py-2 text-sm font-semibold text-white shadow transition hover:bg-emerald-700">
                     Conserver
                 </button>
 
                 <form id="form-confirmer-annulation" th:action="@{/profil}" method="post">
                     <button type="submit"
-                            class="rounded-full bg-red-600 px-5 py-2 text-sm font-semibold text-white shadow transition hover:bg-red-700">
-                        Annuler
+                            class="rounded-full border border-red-300 bg-red-50 px-5 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-100">
+                        Annuler la réservation
                     </button>
                 </form>
-            </div>
+                </div>
         </div>
     </div>
 
