@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body>
+
+
+
+    <footer th:fragment="footer" aria-label="Pied de page"
+        class="mt-16 border-t border-emerald-100 bg-white/80 backdrop-blur">
+        <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-3">
+
+            <!-- Marque -->
+            <div class="space-y-3">
+                <a th:href="@{/}" class="flex items-center gap-2 text-lg font-bold text-emerald-700">
+                    <span
+                        class="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white">❄</span>
+                    AlloFraicheur
+                </a>
+                <p class="text-sm text-slate-600">
+                    Logements et activités pour garder la fraîcheur à Boulogne-sur-Mer.
+                </p>
+            </div>
+
+            <!-- Navigation -->
+            <nav aria-label="Navigation du pied de page">
+                <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-emerald-700">Navigation</h2>
+                <ul class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-slate-700">
+                    <li><a th:href="@{/}" class="transition hover:text-emerald-700">Accueil</a></li>
+                    <li><a th:href="@{/logement}" class="transition hover:text-emerald-700">Logements</a></li>
+                    <li><a th:href="@{/activites}" class="transition hover:text-emerald-700">Activités</a></li>
+                    <li><a th:href="@{/creeLogement}" class="transition hover:text-emerald-700">Ajouter un logement</a>
+                    </li>
+                    <li><a th:href="@{/profil}" class="transition hover:text-emerald-700">Profil</a></li>
+                    <li><a th:href="@{/info}" class="transition hover:text-emerald-700">À propos</a></li>
+                </ul>
+            </nav>
+
+            <!-- Compte -->
+            <div>
+                <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-emerald-700">Mon compte</h2>
+                <ul class="space-y-2 text-sm text-slate-700">
+                    <li sec:authorize="!isAuthenticated()">
+                        <a th:href="@{/formConnexion}" class="transition hover:text-emerald-700">Se connecter</a>
+                    </li>
+                    <li sec:authorize="!isAuthenticated()">
+                        <a th:href="@{/formInscription}" class="transition hover:text-emerald-700">
+                            Inscription
+                        </a>
+                    </li>
+                    <li sec:authorize="isAuthenticated()" class="text-slate-600">
+                        Connecté en tant que
+                        <span class="font-semibold text-emerald-700" sec:authentication="name">utilisateur</span>
+                    </li>
+                    <li sec:authorize="isAuthenticated()">
+                        <form th:action="@{/logout}" method="post">
+                            <button type="submit" class="transition hover:text-emerald-700">
+                                Se déconnecter
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="border-t border-emerald-100">
+            <div
+                class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-slate-500">
+                <p>
+                    © <span th:text="${#dates.year(#dates.createNow())}">2026</span>
+                    AlloFraicheur - Boulogne-sur-Mer. Tous droits réservés.
+                </p>
+                <a th:href="@{/info}" class="transition hover:text-emerald-700">À propos</a>
+            </div>
+        </div>
+    </footer>
+</body>
+
+</html>
