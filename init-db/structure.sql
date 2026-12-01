@@ -69,7 +69,7 @@ CREATE TABLE logement (
     amenagement_personne_a_mobilite_reduite BOOLEAN,
 
     -- Clés étrangères
-    FOREIGN KEY (proprietaire_id) REFERENCES adherent(id),
+    FOREIGN KEY (proprietaire_id) REFERENCES adherent(id) ON DELETE CASCADE,
     FOREIGN KEY (adresse_id) REFERENCES adresse(id),
     FOREIGN KEY (secteur_id) REFERENCES secteur(id)
 );
@@ -124,8 +124,8 @@ CREATE TABLE reservation (
     date_fin DATE NOT NULL,
     nombre_voyageurs INT NOT NULL,
     montant_par_nuit INT NOT NULL,
-    FOREIGN KEY (locataire_id) REFERENCES adherent(id),
-    FOREIGN KEY (logement_id) REFERENCES logement(id),
+    FOREIGN KEY (locataire_id) REFERENCES adherent(id) ON DELETE CASCADE,
+    FOREIGN KEY (logement_id) REFERENCES logement(id) ON DELETE CASCADE,
     CHECK (date_fin > date_debut),
     CHECK (nombre_voyageurs > 0),
     CHECK (montant_par_nuit >= 0)

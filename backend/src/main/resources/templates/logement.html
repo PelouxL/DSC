@@ -36,6 +36,7 @@
                 <li><a th:href="@{/creeLogement}"
                         class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Ajouter un
                         logement</a></li>
+                        <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Admin</a></li>
                 <li sec:authorize="!isAuthenticated()"><a th:href="@{/formConnexion}"
                         class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Se
                         connecter</a></li>

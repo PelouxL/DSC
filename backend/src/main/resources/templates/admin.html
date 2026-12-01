@@ -175,18 +175,28 @@
                                     th:classappend="${isAdmin} ? 'bg-amber-100 text-amber-800 ring-1 ring-amber-200' : 'bg-slate-100 text-slate-600 ring-1 ring-slate-200'"
                                     th:text="${isAdmin} ? '🛡️ Admin' : 'Adhérent'">USER</span>
                             </td>
-                            <td class="px-6 py-4 text-right">
-                                <form th:action="@{/admin/adherents/{id}/role(id=${a.id})}" method="post"
-                                    class="inline">
-                                    <input type="hidden" name="role" th:value="${isAdmin} ? 'USER' : 'ADMIN'">
-                                    <button type="submit"
-                                        class="whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition"
-                                        th:classappend="${isAdmin} ? 'bg-white text-red-600 ring-1 ring-red-200 hover:bg-red-50' : 'bg-emerald-600 text-white shadow-sm hover:bg-emerald-700'"
-                                        th:text="${isAdmin} ? 'Retirer admin' : 'Passer admin'">
-                                        Passer admin
-                                    </button>
-                                </form>
-                            </td>
+                            <td class="px-6 py-4">
+    <div class="flex items-center justify-end gap-2">
+        <!-- Changer le rôle -->
+        <form th:action="@{/admin/adherents/{id}/role(id=${a.id})}" method="post">
+            <input type="hidden" name="role" th:value="${isAdmin} ? 'USER' : 'ADMIN'">
+            <button type="submit"
+                class="whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition"
+                th:classappend="${isAdmin} ? 'bg-white text-amber-700 ring-1 ring-amber-200 hover:bg-amber-500 hover:text-white hover:ring-amber-500' : 'bg-emerald-600 text-white shadow-sm hover:bg-emerald-700'"
+                th:text="${isAdmin} ? 'Retirer admin' : 'Passer admin'">Passer admin</button>
+        </form>
+
+        <!-- Supprimer l'adhérent -->
+        <form th:action="@{/admin/adherents/{id}/supprimer(id=${a.id})}" method="post"
+              onsubmit="return confirm('Supprimer cet adhérent ? Ses logements et réservations seront aussi supprimés.');">
+            <button type="submit" title="Supprimer l'adhérent"
+                class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 py-1.5 text-sm font-medium text-red-600 ring-1 ring-red-200 transition hover:bg-red-600 hover:text-white hover:ring-red-600">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16"/></svg>
+                Supprimer
+            </button>
+        </form>
+    </div>
+</td>
                         </tr>
                     </tbody>
                 </table>

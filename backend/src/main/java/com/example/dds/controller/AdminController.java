@@ -27,7 +27,8 @@ public class AdminController {
 
     // Changer le rôle d'un adhérent
     @PostMapping("/admin/adherents/{id}/role")
-    public String changerRole(@PathVariable Integer id, @RequestParam String role, Authentication authentication, RedirectAttributes redirectAttributes) {
+    public String changerRole(@PathVariable Integer id, @RequestParam String role, Authentication authentication,
+            RedirectAttributes redirectAttributes) {
 
         // On n'accepte que ces deux valeurs
         if (!role.equals("USER") && !role.equals("ADMIN")) {
@@ -49,6 +50,28 @@ public class AdminController {
         adherent.setRole(role);
         adherentRepo.save(adherent);
         redirectAttributes.addFlashAttribute("success", "Rôle mis à jour.");
+        return "redirect:/admin";
+    }
+
+    @PostMapping("/admin/adherents/{id}/supprimer")
+    public String supprimerAdherent(@PathVariable Integer id,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+
+        Optional<Adherent> opt = adherentRepo.findById(id);
+        if (opt.isEmpty()) {
+            return "redirect:/admin";
+        }
+        Adherent adherent = opt.get();
+
+        // Empêche l'admin de supprimer son propre compte
+        if (adherent.getEmail().equals(authentication.getName())) {
+            redirectAttributes.addFlashAttribute("error", "Vous ne pouvez pas supprimer votre propre compte.");
+            return "redirect:/admin";
+        }
+
+        adherentRepo.delete(adherent);
+        redirectAttributes.addFlashAttribute("success", "Adhérent supprimé.");
         return "redirect:/admin";
     }
 }
