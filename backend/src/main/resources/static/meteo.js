@@ -98,14 +98,70 @@ fetch(urlMeteo)
 // ----- Historique météo (archives Open-Meteo) -----
 const ANNEES = [2021, 2022, 2023, 2024, 2025];
 const MOIS = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
+const VERT = '#059669'; // emerald-600 (couleur du site)
+const GRIS = '#94a3b8'; // slate-400 (neutre)
 const villes = {
-    boulogne: { nom: 'Boulogne-sur-Mer', lat: 50.7264, lon: 1.6147, couleur: '#059669' }, // emerald-600 (couleur du site)
-    paris: { nom: 'Paris', lat: 48.8566, lon: 2.3522, couleur: '#94a3b8' }, // slate-400 (neutre)
-    lyon: { nom: 'Lyon', lat: 45.7640, lon: 4.8357, couleur: '#94a3b8' },
-    marseille: { nom: 'Marseille', lat: 43.2965, lon: 5.3698, couleur: '#94a3b8' },
-    toulouse: { nom: 'Toulouse', lat: 43.6047, lon: 1.4442, couleur: '#94a3b8' },
-    strasbourg: { nom: 'Strasbourg', lat: 48.5734, lon: 7.7521, couleur: '#94a3b8' }
+    boulogne: { nom: 'Boulogne-sur-Mer', lat: 50.7264, lon: 1.6147, couleur: VERT },
+    paris: { nom: 'Paris', lat: 48.8566, lon: 2.3522, couleur: GRIS },
+    lyon: { nom: 'Lyon', lat: 45.7640, lon: 4.8357, couleur: GRIS },
+    marseille: { nom: 'Marseille', lat: 43.2965, lon: 5.3698, couleur: GRIS },
+    toulouse: { nom: 'Toulouse', lat: 43.6047, lon: 1.4442, couleur: GRIS },
+    strasbourg: { nom: 'Strasbourg', lat: 48.5734, lon: 7.7521, couleur: GRIS }
 };
+
+// Ville de référence (en vert) : celle de l'utilisateur connecté, sinon Boulogne
+let ref = 'boulogne';
+
+const sectionHisto = document.getElementById('historique');
+const villeUtilisateur = sectionHisto.dataset.ville; // undefined si non connecté
+const cpUtilisateur = sectionHisto.dataset.cp;
+
+// Cherche les coordonnées d'une ville française (le code postal sert à départager les homonymes)
+function trouverVille(nom, codePostal) {
+    const url = 'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(nom)
+        + '&count=10&language=fr&countryCode=FR';
+    return fetch(url)
+        .then(function (reponse) {
+            if (!reponse.ok) {
+                throw new Error('HTTP ' + reponse.status);
+            }
+            return reponse.json();
+        })
+        .then(function (json) {
+            const resultats = json.results || [];
+            if (resultats.length === 0) {
+                return null; // ville inconnue
+            }
+            let choix = resultats[0];
+            for (let i = 0; i < resultats.length; i++) {
+                if (codePostal && resultats[i].postcodes && resultats[i].postcodes.includes(codePostal)) {
+                    choix = resultats[i];
+                    break;
+                }
+            }
+            return { nom: choix.name, lat: choix.latitude, lon: choix.longitude };
+        });
+}
+
+// La ville de l'utilisateur devient la référence (en vert), Boulogne passe en gris
+function definirVilleReference(trouvee) {
+    if (!trouvee) {
+        return; // pas connecté ou ville introuvable : on garde Boulogne
+    }
+    let id = null;
+    for (const idVille in villes) {
+        if (villes[idVille].nom === trouvee.nom) {
+            id = idVille; // ville déjà dans la liste (ex : Paris)
+        }
+    }
+    if (id === null) {
+        id = 'utilisateur';
+        villes.utilisateur = { nom: trouvee.nom, lat: trouvee.lat, lon: trouvee.lon };
+    }
+    villes.boulogne.couleur = GRIS;
+    villes[id].couleur = VERT;
+    ref = id;
+}
 
 function urlArchive(ville) {
     return 'https://archive-api.open-meteo.com/v1/archive'
@@ -182,14 +238,13 @@ let graphique;
 const donnees = {};
 
 function dessiner(choix) {
-    const idVilles = ['boulogne', selectVille.value];
+    const idVilles = [ref, selectVille.value];
     const series = [];
 
     for (let i = 0; i < idVilles.length; i++) {
         const idVille = idVilles[i];
         const ville = villes[idVille];
         const valeurs = donnees[idVille].parAnnee[choix];
-
 
         const data = [];
         for (let m = 0; m < valeurs.length; m++) {
@@ -251,8 +306,8 @@ function afficherChaleur() {
         const annee = ANNEES[i];
         html += '<div class="rounded-2xl bg-emerald-50 p-3">'
             + '<p class="font-semibold text-slate-500">' + annee + '</p>'
-            + '<p class="mt-1"><span class="font-bold" style="color:' + villes.boulogne.couleur + '">'
-            + (donnees.boulogne.chaleur[annee] || 0) + ' j</span> à Boulogne</p>'
+            + '<p class="mt-1"><span class="font-bold" style="color:' + VERT + '">'
+            + (donnees[ref].chaleur[annee] || 0) + ' j</span> à ' + villes[ref].nom + '</p>'
             + '<p><span class="font-bold text-slate-500">' + (donnees[idVille].chaleur[annee] || 0) + ' j</span> à '
             + villes[idVille].nom + '</p>'
             + '</div>';
@@ -271,12 +326,16 @@ for (let i = 0; i < ANNEES.length; i++) {
 }
 
 const selectVille = document.getElementById('histoVille');
-for (const idVille in villes) {
-    if (idVille !== 'boulogne') {
-        const optionVille = document.createElement('option');
-        optionVille.value = idVille;
-        optionVille.textContent = villes[idVille].nom;
-        selectVille.appendChild(optionVille);
+
+// Toutes les villes sauf la référence (à appeler une fois la référence connue)
+function remplirVilles() {
+    for (const idVille in villes) {
+        if (idVille !== ref) {
+            const optionVille = document.createElement('option');
+            optionVille.value = idVille;
+            optionVille.textContent = villes[idVille].nom;
+            selectVille.appendChild(optionVille);
+        }
     }
 }
 
@@ -304,20 +363,20 @@ function charger(idVille) {
     return enCours[idVille];
 }
 
-// Charge Boulogne + la ville choisie (2 requêtes au lieu de 6), puis dessine
+// Charge la ville de référence + la ville choisie (2 requêtes), puis dessine
 function majHistorique() {
     const idVille = selectVille.value;
     const statut = document.getElementById('histoStatut');
     statut.textContent = 'chargement…';
 
-    Promise.all([charger('boulogne'), charger(idVille)])
+    Promise.all([charger(ref), charger(idVille)])
         .then(function () {
             if (typeof Chart === 'undefined') {
                 throw new Error('Chart.js non chargé');
             }
             dessiner(selectAnnee.value);
             afficherChaleur();
-            document.getElementById('histoTitre').textContent = 'Boulogne vs ' + villes[idVille].nom;
+            document.getElementById('histoTitre').textContent = villes[ref].nom + ' vs ' + villes[idVille].nom;
             statut.textContent = selectAnnee.options[selectAnnee.selectedIndex].textContent;
         })
         .catch(function (erreur) {
@@ -328,4 +387,16 @@ function majHistorique() {
 
 selectAnnee.addEventListener('change', majHistorique);
 selectVille.addEventListener('change', majHistorique);
-majHistorique();
+
+// On cherche d'abord la ville de l'utilisateur, puis on remplit la liste et on dessine
+let preparation = Promise.resolve(null);
+if (villeUtilisateur) {
+    preparation = trouverVille(villeUtilisateur, cpUtilisateur).catch(function () {
+        return null;
+    });
+}
+preparation.then(function (trouvee) {
+    definirVilleReference(trouvee);
+    remplirVilles();
+    majHistorique();
+});

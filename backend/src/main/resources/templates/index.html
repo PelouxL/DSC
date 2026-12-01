@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,20 +8,22 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 </head>
+
 <body class="min-h-screen bg-[#E3F0E1] font-sans text-slate-800">
     <nav th:replace="~{fragments/navbar :: navbar}"></nav>
 
     <main class="mx-auto max-w-6xl px-4" vocab="https://schema.org/" typeof="WebPage">
 
-        <meta property="name" content="AlloFraicheur - Accueil"/>
+        <meta property="name" content="AlloFraicheur - Accueil" />
 
         <div property="about" typeof="City">
-            <meta property="name" content="Boulogne-sur-Mer"/>
+            <meta property="name" content="Boulogne-sur-Mer" />
         </div>
 
         <!-- Hero -->
         <section class="py-16 text-center sm:py-24">
-            <h1 th:text="${titre}" property="headline" class="text-4xl font-extrabold tracking-tight text-emerald-800 sm:text-6xl">
+            <h1 th:text="${titre}" property="headline"
+                class="text-4xl font-extrabold tracking-tight text-emerald-800 sm:text-6xl">
                 Titre par défaut
             </h1>
             <p property="description" class="mx-auto mt-4 max-w-xl text-lg text-slate-600">
@@ -34,42 +37,48 @@
 
             <div class="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
                 <div class="min-w-0">
-                    <label for="date-debut" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Arrivée</label>
+                    <label for="date-debut"
+                        class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Arrivée</label>
                     <input type="date" id="date-debut" name="dateDebut" th:value="${dateDebut}"
                         class="w-full min-w-0 rounded-full border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
                 </div>
 
                 <div class="min-w-0">
-                    <label for="date-fin" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Départ</label>
+                    <label for="date-fin"
+                        class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Départ</label>
                     <input type="date" id="date-fin" name="dateFin" th:value="${dateFin}"
                         class="w-full min-w-0 rounded-full border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
                 </div>
 
                 <div class="min-w-0">
-                    <label for="voyageurs" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Voyageurs</label>
-                    <input type="number" id="voyageurs" name="voyageurs" min="1" placeholder="1"
-                        th:value="${voyageurs}"
+                    <label for="voyageurs"
+                        class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Voyageurs</label>
+                    <input type="number" id="voyageurs" name="voyageurs" min="1" placeholder="1" th:value="${voyageurs}"
                         class="w-full min-w-0 rounded-full border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
                 </div>
 
                 <div class="min-w-0">
-                    <label for="prix-min" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Prix min (€)</label>
-                    <input type="number" id="prix-min" name="prixMin" min="0" placeholder="0"
-                        th:value="${prixMin}"
+                    <label for="prix-min"
+                        class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Prix min
+                        (€)</label>
+                    <input type="number" id="prix-min" name="prixMin" min="0" placeholder="0" th:value="${prixMin}"
                         class="w-full min-w-0 rounded-full border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
                 </div>
 
                 <div class="min-w-0">
-                    <label for="prix-max" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Prix max (€)</label>
-                    <input type="number" id="prix-max" name="prixMax" min="0" placeholder="Max"
-                        th:value="${prixMax}"
+                    <label for="prix-max"
+                        class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Prix max
+                        (€)</label>
+                    <input type="number" id="prix-max" name="prixMax" min="0" placeholder="Max" th:value="${prixMax}"
                         class="w-full min-w-0 rounded-full border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
                 </div>
 
                 <div class="min-w-0">
-                    <label for="tri" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Trier par</label>
+                    <label for="tri"
+                        class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">Trier
+                        par</label>
                     <select id="tri" name="tri"
-                            class="w-full min-w-0 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                        class="w-full min-w-0 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
                         <option value="" th:selected="${tri == null or tri == ''}">Par défaut</option>
                         <option value="prix_asc" th:selected="${tri == 'prix_asc'}">Prix croissant</option>
                         <option value="prix_desc" th:selected="${tri == 'prix_desc'}">Prix décroissant</option>
@@ -78,13 +87,14 @@
             </div>
 
             <button type="submit"
-                    class="mt-4 w-full shrink-0 rounded-full bg-emerald-600 px-7 py-2.5 text-sm font-semibold text-white shadow transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-200 xl:mt-0 xl:w-auto">
+                class="mt-4 w-full shrink-0 rounded-full bg-emerald-600 px-7 py-2.5 text-sm font-semibold text-white shadow transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-200 xl:mt-0 xl:w-auto">
                 Rechercher
             </button>
         </form>
 
         <!-- ===== MÉTÉO ===== -->
-        <section id="meteo" class="mx-auto mt-10 max-w-4xl scroll-mt-20 rounded-3xl bg-white p-6 shadow-lg shadow-emerald-900/5 sm:p-8">
+        <section id="meteo"
+            class="mx-auto mt-10 max-w-4xl scroll-mt-20 rounded-3xl bg-white p-6 shadow-lg shadow-emerald-900/5 sm:p-8">
             <div class="mb-6">
                 <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Météo</p>
                 <h2 class="text-2xl font-extrabold text-emerald-800">Météo à Boulogne-sur-Mer</h2>
@@ -103,19 +113,24 @@
         </section>
 
         <!-- ===== HISTORIQUE MÉTÉO ===== -->
-        <section id="historique" class="mx-auto mb-16 mt-6 max-w-4xl scroll-mt-20 rounded-3xl bg-white p-6 shadow-lg shadow-emerald-900/5 sm:p-8">
+        <section id="historique" th:data-ville="${utilisateur?.adresse?.ville}"
+            th:data-cp="${utilisateur?.adresse?.codePostal}"
+            class="mx-auto mb-16 mt-6 max-w-4xl scroll-mt-20 rounded-3xl bg-white p-6 shadow-lg shadow-emerald-900/5 sm:p-8">
             <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Historique</p>
                     <h2 id="histoTitre" class="text-2xl font-extrabold text-emerald-800">Boulogne vs Paris</h2>
-                    <p class="text-sm text-slate-500">Température maximale moyenne par mois · <span id="histoStatut">chargement…</span></p>
+                    <p class="text-sm text-slate-500">Température maximale moyenne par mois · <span
+                            id="histoStatut">chargement…</span></p>
                 </div>
                 <label class="text-sm">
                     <span class="mr-2 text-slate-500">Année</span>
-                    <select id="histoAnnee" class="rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+                    <select id="histoAnnee"
+                        class="rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200">
                         <option value="moyenne">Moyenne 2021-2025</option>
                     </select>
-                    <select id="histoVille" class="rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"></select>
+                    <select id="histoVille"
+                        class="rounded-xl border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"></select>
                 </label>
             </div>
 
@@ -128,8 +143,9 @@
             <p class="mt-6 text-right text-xs text-slate-400">Météo fournie par Open-Meteo.com</p>
         </section>
     </main>
-    
+
     <script th:src="@{/meteo.js}"></script>
 
 </body>
+
 </html>
