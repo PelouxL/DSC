@@ -7,7 +7,7 @@
 
     <footer th:fragment="footer" aria-label="Pied de page"
         class="mt-16 border-t border-emerald-100 bg-white/80 backdrop-blur">
-        <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2">
 
             <!-- Marque -->
             <div class="space-y-3">
@@ -34,32 +34,6 @@
                     <li><a th:href="@{/info}" class="transition hover:text-emerald-700">À propos</a></li>
                 </ul>
             </nav>
-
-            <!-- Compte -->
-            <div>
-                <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-emerald-700">Mon compte</h2>
-                <ul class="space-y-2 text-sm text-slate-700">
-                    <li sec:authorize="!isAuthenticated()">
-                        <a th:href="@{/formConnexion}" class="transition hover:text-emerald-700">Se connecter</a>
-                    </li>
-                    <li sec:authorize="!isAuthenticated()">
-                        <a th:href="@{/formInscription}" class="transition hover:text-emerald-700">
-                            Inscription
-                        </a>
-                    </li>
-                    <li sec:authorize="isAuthenticated()" class="text-slate-600">
-                        Connecté en tant que
-                        <span class="font-semibold text-emerald-700" sec:authentication="name">utilisateur</span>
-                    </li>
-                    <li sec:authorize="isAuthenticated()">
-                        <form th:action="@{/logout}" method="post">
-                            <button type="submit" class="transition hover:text-emerald-700">
-                                Se déconnecter
-                            </button>
-                        </form>
-                    </li>
-                </ul>
-            </div>
         </div>
 
         <div class="border-t border-emerald-100">
@@ -69,7 +43,40 @@
                     © <span th:text="${#dates.year(#dates.createNow())}">2026</span>
                     AlloFraicheur - Boulogne-sur-Mer. Tous droits réservés.
                 </p>
-                <a th:href="@{/info}" class="transition hover:text-emerald-700">À propos</a>
+                <div class="flex items-center gap-5 text-sm font-semibold text-slate-700">
+                    <span class="flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" class="h-4 w-4" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10" />
+                            <path
+                                d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                        </svg>
+                        Français (FR)
+                    </span>
+                    <span>€ EUR</span>
+                    <span aria-label="Facebook">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5"
+                            aria-hidden="true">
+                            <path
+                                d="M24 12a12 12 0 1 0-13.88 11.85v-8.38H7.08V12h3.04V9.36c0-3 1.79-4.67 4.53-4.67 1.31 0 2.68.24 2.68.24v2.95h-1.51c-1.49 0-1.95.93-1.95 1.88V12h3.32l-.53 3.47h-2.79v8.38A12 12 0 0 0 24 12z" />
+                        </svg>
+                    </span>
+                    <span aria-label="X">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5"
+                            aria-hidden="true">
+                            <path
+                                d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64z" />
+                        </svg>
+                    </span>
+                    <span aria-label="Instagram">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" class="h-5 w-5" aria-hidden="true">
+                            <rect x="2" y="2" width="20" height="20" rx="5" />
+                            <circle cx="12" cy="12" r="4" />
+                            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                        </svg>
+                    </span>
+                </div>
             </div>
         </div>
     </footer>

@@ -4,10 +4,13 @@
 
 <nav th:fragment="navbar" aria-label="Navigation principale"
      class="sticky top-0 z-20 border-b border-emerald-100 bg-white/80 backdrop-blur">
-    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3">
-        <a th:href="@{/}" class="flex items-center gap-2 text-xl font-bold text-emerald-700">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 xl:flex-nowrap">
+        <a th:href="@{/}" class="flex shrink-0 items-center gap-2 text-emerald-700">
             <span class="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white">❄</span>
-            AlloFraicheur - Boulogne-sur-Mer
+            <span class="flex flex-col leading-tight">
+                <span class="text-xl font-bold">AlloFraicheur</span>
+                <span class="text-xs font-medium text-slate-500">Boulogne-sur-Mer</span>
+            </span>
         </a>
 
         <ul class="flex flex-wrap items-center gap-1 text-sm font-medium text-slate-700">
@@ -53,6 +56,8 @@
                     Ajouter un logement
                 </a>
             </li>
+
+            <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin}" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Admin</a></li>
 
             <li sec:authorize="!isAuthenticated()">
                 <a th:href="@{/formConnexion}"
