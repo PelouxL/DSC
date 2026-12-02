@@ -252,9 +252,12 @@
                     style="position: sticky; top: 0; left: 0; width: 100%; margin: 0; box-sizing: border-box;"
                     class="z-10 border-b border-emerald-100 bg-white/80 backdrop-blur">
                     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3">
-                        <a href="/" class="flex items-center gap-2 text-xl font-bold text-emerald-700">
+                        <a href="/" class="flex shrink-0 items-center gap-2 text-emerald-700">
                             <span class="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white">❄</span>
-                            AlloFraicheur
+                            <span class="flex flex-col leading-tight">
+                                <span class="text-xl font-bold">AlloFraicheur</span>
+                                <span class="text-xs font-medium text-slate-500">Boulogne-sur-Mer</span>
+                            </span>
                         </a>
                         <ul class="flex flex-wrap items-center gap-1 text-sm font-medium text-slate-700">
                             <li>
@@ -264,10 +267,16 @@
                                 <a href="/info" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">À propos</a>
                             </li>
                             <li>
+                                <a href="/activites" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Activités</a>
+                            </li>
+                            <li>
                                 <a href="/logement" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Logements</a>
                             </li>
                             <li>
                                 <a href="/creeLogement" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Ajouter un logement</a>
+                            </li>
+                            <li>
+                                <a href="/profil" class="rounded-full px-4 py-2 transition hover:bg-emerald-50 hover:text-emerald-700">Profil</a>
                             </li>
                         </ul>
                     </div>
