@@ -12,6 +12,30 @@
 <body class="min-h-screen bg-[#E3F0E1] font-sans text-slate-800">
     <nav th:replace="~{fragments/navbar :: navbar}"></nav>
 
+    <!-- Bandeau pleine largeur -->
+    <section
+        class="relative left-1/2 flex h-56 w-screen -translate-x-1/2 items-center justify-center overflow-hidden sm:h-64 lg:h-72">
+        <picture>
+            <source th:srcset="@{/images/boulogne.jpg}" type="image/webp">
+            <img th:src="@{/images/boulogne.jpg}" property="image"
+                alt="Vue aérienne de Boulogne-sur-Mer avec la basilique Notre-Dame, le port et la mer"
+                fetchpriority="high" class="absolute inset-0 h-full w-full object-cover object-center">
+        </picture>
+        <div class="absolute inset-0 bg-gradient-to-b from-slate-900/50 via-slate-900/25 to-slate-900/60"></div>
+
+        <div class="relative px-4 text-center">
+            <h1 th:text="${titre}" property="headline"
+                class="text-4xl font-extrabold tracking-tight text-white drop-shadow-lg sm:text-5xl">
+                Titre par défaut
+            </h1>
+            <p property="description" class="mx-auto mt-3 max-w-xl text-base text-white/90 drop-shadow sm:text-lg">
+                Trouvez un logement frais et agréable pour votre prochain séjour.
+            </p>
+        </div>
+    </section>
+
+    <br><br>
+
     <main class="mx-auto max-w-6xl px-4" vocab="https://schema.org/" typeof="WebPage">
 
         <meta property="name" content="AlloFraicheur - Accueil" />
@@ -20,16 +44,6 @@
             <meta property="name" content="Boulogne-sur-Mer" />
         </div>
 
-        <!-- Hero -->
-        <section class="py-16 text-center sm:py-24">
-            <h1 th:text="${titre}" property="headline"
-                class="text-4xl font-extrabold tracking-tight text-emerald-800 sm:text-6xl">
-                Titre par défaut
-            </h1>
-            <p property="description" class="mx-auto mt-4 max-w-xl text-lg text-slate-600">
-                Trouvez un logement frais et agréable pour votre prochain séjour.
-            </p>
-        </section>
 
         <!-- Barre de recherche et filtres -->
         <form th:action="@{/logement}" method="GET"
